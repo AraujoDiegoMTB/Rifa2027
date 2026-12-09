@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumo ao Mundial na Tailândia - Gestão e Sorteio de Rifa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Oswald (for punchy combat sports headings) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js for Procedural Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        thai: {
+                            navy: '#0F172A',     // Deep Navy (Thai Flag Blue)
+                            blue: '#1E3A8A',     // Royal Thai Blue
+                            red: '#DC2626',      // Vibrant Muay Thai Red
+                            redDark: '#991B1B',
+                            gold: '#F59E0B',     // Championship Gold
+                            goldLight: '#FEF3C7',
+                            surface: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .thai-stripe {
+            background: linear-gradient(90deg, #DC2626 0%, #DC2626 16%, #FFFFFF 16%, #FFFFFF 32%, #1E3A8A 32%, #1E3A8A 68%, #FFFFFF 68%, #FFFFFF 84%, #DC2626 84%, #DC2626 100%);
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        .animate-gold-pulse {
+            animation: pulseGold 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Thai Flag Accent Stripe -->
+    <div class="h-2 w-full thai-stripe"></div>
+
+    <!-- Header / Hero Banner -->
+    <header class="bg-thai-navy text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Brand & Campaign Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-thai-red to-thai-redDark flex items-center justify-center shadow-md border border-white/10 shrink-0">
+                        <i class="fa-solid fa-hand-fist text-2xl text-thai-gold"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-thai-red/20 text-red-300 border border-red-500/30 px-2 py-0.5 rounded-full">
+                                🇹🇭 Rumo ao Mundial
+                            </span>
+                            <span id="headerDrawDate" class="text-xs text-slate-300 flex items-center gap-1">
+                                <i class="fa-regular fa-calendar"></i> Data a definir
+                            </span>
+                        </div>
+                        <h1 id="headerTitle" class="font-display text-xl sm:text-2xl font-bold tracking-wide text-white mt-0.5">
+                            Rifa Solidária - Mundial na Tailândia
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
+                    <button onclick="switchTab('comprar')" id="tab-comprar" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
+                        <i class="fa-solid fa-ticket"></i>
+                        <span>Comprar Cotas</span>
+                    </button>
+                    <button onclick="switchTab('pedidos')" id="tab-pedidos" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Pedidos (<span id="navOrdersCount">0</span>)</span>
+                    </button>
+                    <button onclick="switchTab('mapa')" id="tab-mapa" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>Mapa (0000-9999)</span>
+                    </button>
+                    <button onclick="switchTab('sorteio')" id="tab-sorteio" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-trophy text-thai-gold"></i>
+                        <span>Sorteio</span>
+                    </button>
+                    <button onclick="switchTab('config')" id="tab-config" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Config</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Financial Goal & KPI Dashboard (Always Visible) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Painel de Arrecadação</h2>
+                    <p id="bannerPrizeDesc" class="text-slate-700 font-medium text-sm sm:text-base mt-0.5">
+                        <i class="fa-solid fa-gift text-thai-red mr-1.5"></i> Prêmio: Kit Oficial Muay Thai + Luvas de Couro
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                        Cota: <strong id="kpiUnitPrice" class="text-thai-blue">R$ 5,00</strong>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                        Total: <strong id="kpiTotalNumbers">10.000</strong> cotas (<span id="kpiRangeLabel">0000 a 9999</span>)
+                    </span>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between text-emerald-700 mb-1">
+                        <span class="text-xs font-bold uppercase">Arrecadado (Pagos)</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div id="kpiPaidAmount" class="text-xl sm:text-2xl font-bold text-emerald-800">R$ 0,00</div>
+                    <div id="kpiPaidCount" class="text-xs text-emerald-600 mt-0.5">0 cotas pagas</div>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between text-amber-700 mb-1">
+                        <span class="text-xs font-bold uppercase">Reservado (A Receber)</span>
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div id="kpiReservedAmount" class="text-xl sm:text-2xl font-bold text-amber-800">R$ 0,00</div>
+                    <div id="kpiReservedCount" class="text-xs text-amber-600 mt-0.5">0 cotas reservadas</div>
+                </div>
+
+                <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between text-rose-700 mb-1">
+                        <span class="text-xs font-bold uppercase">Falta para Meta</span>
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div id="kpiRemainingAmount" class="text-xl sm:text-2xl font-bold text-rose-800">R$ 50.000,00</div>
+                    <div id="kpiAvailableCount" class="text-xs text-rose-600 mt-0.5">10.000 disponíveis</div>
+                </div>
+
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between text-thai-blue mb-1">
+                        <span class="text-xs font-bold uppercase">Meta da Viagem</span>
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </div>
+                    <div id="kpiGoalAmount" class="text-xl sm:text-2xl font-bold text-thai-navy">R$ 50.000,00</div>
+                    <div id="kpiGoalPercent" class="text-xs text-thai-blue font-semibold mt-0.5">0% concluído</div>
+                </div>
+            </div>
+
+            <!-- Dual Progress Bar (Paid + Reserved) -->
+            <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                    <span>Progresso da Meta</span>
+                    <span id="progressSummaryText">0% Pago • 0% Reservado</span>
+                </div>
+                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden flex p-0.5 shadow-inner">
+                    <div id="barPaid" class="bg-emerald-500 h-full rounded-l-full transition-all duration-500" style="width: 0%" title="Valor Pago"></div>
+                    <div id="barReserved" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%" title="Valor Reservado"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Pago Confirmado</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Reservado (Pendente)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> Disponível</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 1: COMPRAR COTAS ==================== -->
+        <div id="view-comprar" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-thai-red bg-red-50 px-2.5 py-1 rounded-full mb-1.5">
+                            <i class="fa-solid fa-shuffle"></i> Atribuição Automática e Aleatória
+                        </span>
+                        <h2 class="font-display text-2xl font-bold text-thai-navy">Escolha a Quantidade de Cotas</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Selecione um pacote abaixo ou digite quantos números deseja. O sistema sorteia suas cotas automaticamente dentre as disponíveis!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Package Buttons -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-2.5">Pacotes Rápidos (Clique para adicionar)</label>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                        <button type="button" onclick="adjustPurchaseQty(1)" class="group p-3 rounded-xl border-2 border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-center">
+                            <div class="font-display text-xl font-bold text-thai-navy group-hover:text-thai-blue">+1</div>
+                            <div class="text-[11px] font-medium text-slate-500">Cota</div>
+                        </button>
+                        <button type="button" onclick="adjustPurchaseQty(5)" class="group p-3 rounded-xl border-2 border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-center">
+                            <div class="font-display text-xl font-bold text-thai-navy group-hover:text-thai-blue">+5</div>
+                            <div class="text-[11px] font-medium text-slate-500">Cotas</div>
+                        </button>
+                        <button type="button" onclick="adjustPurchaseQty(10)" class="group p-3 rounded-xl border-2 border-thai-gold bg-amber-50/40 hover:bg-amber-100/60 transition text-center relative">
+                            <span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-thai-gold text-thai-navy text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full">Popular</span>
+                            <div class="font-display text-xl font-bold text-thai-navy">+10</div>
+                            <div class="text-[11px] font-medium text-amber-800">Cotas</div>
+                        </button>
+                        <button type="button" onclick="adjustPurchaseQty(25)" class="group p-3 rounded-xl border-2 border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-center">
+                            <div class="font-display text-xl font-bold text-thai-navy group-hover:text-thai-blue">+25</div>
+                            <div class="text-[11px] font-medium text-slate-500">Cotas</div>
+                        </button>
+                        <button type="button" onclick="adjustPurchaseQty(50)" class="group p-3 rounded-xl border-2 border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-center">
+                            <div class="font-display text-xl font-bold text-thai-navy group-hover:text-thai-blue">+50</div>
+                            <div class="text-[11px] font-medium text-slate-500">Cotas</div>
+                        </button>
+                        <button type="button" onclick="adjustPurchaseQty(100)" class="group p-3 rounded-xl border-2 border-slate-200 hover:border-thai-red hover:bg-red-50/50 transition text-center">
+                            <div class="font-display text-xl font-bold text-thai-red">+100</div>
+                            <div class="text-[11px] font-medium text-slate-500">Cotas</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Quantity Stepper & Live Price Summary -->
+                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() - 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">
+                            -
+                        </button>
+                        <div class="w-28">
+                            <label class="block text-[10px] font-bold uppercase text-center text-slate-400 mb-0.5">Quantidade</label>
+                            <input type="number" id="purchaseQtyInput" value="5" min="1" max="10000" oninput="updatePurchaseSummary()"
+                                class="w-full text-center font-display text-2xl font-bold text-thai-navy bg-white border border-slate-300 rounded-xl py-1.5 focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                        </div>
+                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() + 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">
+                            +
+                        </button>
+                        <button type="button" onclick="setPurchaseQty(1)" class="text-xs text-slate-400 hover:text-thai-red underline ml-1">
+                            Resetar
+                        </button>
+                    </div>
+
+                    <div class="text-center sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200 w-full sm:w-auto">
+                        <div class="text-xs font-bold uppercase text-slate-400">Valor Total do Pedido</div>
+                        <div id="purchaseTotalDisplay" class="font-display text-3xl font-bold text-emerald-700">R$ 25,00</div>
+                        <div id="purchaseDiscountBadge" class="hidden text-[11px] font-bold text-emerald-600 mt-0.5"></div>
+                    </div>
+                </div>
+
+                <!-- Buyer Form -->
+                <form id="randomPurchaseForm" onsubmit="processRandomPurchase(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome Completo do Participante *</label>
+                            <input type="text" id="buyName" required placeholder="Ex: Mariana Oliveira"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp / Telefone *</label>
+                            <input type="tel" id="buyPhone" required placeholder="(11) 99999-9999"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Situação do Pagamento</label>
+                            <select id="buyStatus"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <option value="reserved">🟡 Reservar Cotas (Aguardar PIX)</option>
+                                <option value="paid">🔵 Pagamento já Confirmado (PIX Recebido)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observação (Opcional)</label>
+                            <input type="text" id="buyNotes" placeholder="Ex: Indicação do treinador, turma noite..."
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnConfirmRandomPurchase" class="w-full py-4 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-lg font-bold tracking-wider uppercase shadow-lg shadow-red-900/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-dice"></i>
+                        <span>Gerar Números Aleatórios & Confirmar</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Promo Combos + How it Works + Recent Orders + Free Hosting & Share -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Promo Combos Card -->
+                <div id="promoCombosCard" class="bg-gradient-to-br from-thai-navy to-thai-blue text-white rounded-2xl shadow-md p-5 border border-slate-700">
+                    <div class="flex items-center gap-2 text-thai-gold text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-fire"></i> Combos Promocionais Ativos
+                    </div>
+                    <p class="text-xs text-slate-300 mb-3">Aumente suas chances no sorteio aproveitando os pacotes com desconto:</p>
+                    <div id="promoCombosList" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Rules / Transparency Box -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-thai-blue"></i> Como funciona a entrega dos números?
+                    </h3>
+                    <ul class="space-y-2.5 text-xs text-slate-600">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-thai-blue font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span>Você escolhe apenas a <strong>quantidade de cotas</strong> desejada (de 1 até quantas estiverem livres).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-thai-blue font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span>O sistema embaralha todos os números disponíveis (de <strong id="infoRangeText">0000 a 9999</strong>) e atribui seus bilhetes instantaneamente sem repetição.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span>Na tela seguinte, você recebe a lista completa dos seus números e o botão direto para enviar o comprovante/PIX no <strong>WhatsApp</strong>.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Recent Orders Mini-Feed -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-thai-gold"></i> Últimas Participações
+                        </h3>
+                        <button onclick="switchTab('pedidos')" class="text-xs font-bold text-thai-blue hover:underline">
+                            Ver todos
+                        </button>
+                    </div>
+                    <div id="recentOrdersFeed" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Buyer Share Link & Free Hosting Helper -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Publicação Gratuita & Link do Comprador
+                        </h3>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            Gratuito
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Para publicar gratuitamente e gerar um link real para os compradores, salve este código como <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">index.html</code> e envie no <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong> ou <strong>Vercel</strong>.
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="buyerShareLinkInput" readonly
+                            class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 focus:outline-none">
+                        <button type="button" onclick="copyBuyerShareLink()"
+                            class="px-3.5 py-2 rounded-xl bg-thai-blue hover:bg-blue-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-regular fa-copy"></i> Copiar Link
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="copyBuyerPromoText()"
+                            class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Copiar Texto de Divulgação
+                        </button>
+                        <button type="button" onclick="openBuyerPromoWhatsapp()"
+                            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                            title="Abrir no WhatsApp">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-[11px] font-semibold">
+                        <span class="text-slate-400">Hospedar grátis:</span>
+                        <button type="button" onclick="openExternalLinkSafely('https://app.netlify.com/drop')" class="text-thai-blue hover:underline">Netlify Drop</button>
+                        <span>•</span>
+                        <button type="button" onclick="openExternalLinkSafely('https://pages.github.com/')" class="text-thai-blue hover:underline">GitHub Pages</button>
+                        <span>•</span>
+                        <button type="button" onclick="openExternalLinkSafely('https://vercel.com/')" class="text-thai-blue hover:underline">Vercel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: PEDIDOS / COMPRADORES ==================== -->
+        <div id="view-pedidos" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="ordersSearchInput" oninput="renderOrdersList()" placeholder="Buscar por nome, telefone ou número da cota..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="setOrderFilter('all')" data-ofilter="all" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white transition">
+                        Todos (<span id="ocount-all">0</span>)
+                    </button>
+                    <button onclick="setOrderFilter('reserved')" data-ofilter="reserved" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                        Pendentes PIX (<span id="ocount-reserved">0</span>)
+                    </button>
+                    <button onclick="setOrderFilter('paid')" data-ofilter="paid" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">
+                        Pagos (<span id="ocount-paid">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="ordersListContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- ==================== TAB 3: MAPA DE COTAS ==================== -->
+        <div id="view-mapa" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="handleMapSearch()" placeholder="Buscar número exato (ex: 0420) ou nome..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue focus:border-transparent">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white transition">
+                        Todos (<span id="count-all">10.000</span>)
+                    </button>
+                    <button onclick="setFilter('available')" data-filter="available" class="filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        Livres (<span id="count-available">10.000</span>)
+                    </button>
+                    <button onclick="setFilter('reserved')" data-filter="reserved" class="filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                        Reservados (<span id="count-reserved">0</span>)
+                    </button>
+                    <button onclick="setFilter('paid')" data-filter="paid" class="filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-blue-100 text-thai-blue hover:bg-blue-200 transition">
+                        Pagos (<span id="count-paid">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="thousandTabsWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex items-center gap-2 overflow-x-auto">
+                <span class="text-xs font-bold uppercase text-slate-400 px-2 shrink-0">Faixa:</span>
+                <div id="thousandTabsContainer" class="flex items-center gap-1.5"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <p id="mapRangeHeading" class="text-xs font-bold text-slate-600">
+                        Exibindo cotas 0000 a 0999 (Clique em qualquer número para auditar)
+                    </p>
+                    <div class="flex items-center gap-3 text-xs font-medium">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-50 border border-emerald-400"></span> Livre</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400"></span> Reservado</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-thai-blue"></span> Pago</span>
+                    </div>
+                </div>
+
+                <div id="numbersGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-1.5 sm:gap-2"></div>
+
+                <div id="emptySearchState" class="hidden py-12 text-center text-slate-400">
+                    <i class="fa-solid fa-filter-circle-xmark text-4xl mb-2"></i>
+                    <p class="font-medium">Nenhum número encontrado com os filtros atuais.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: REALIZADOR DE SORTEIO ==================== -->
+        <div id="view-sorteio" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-gradient-to-br from-thai-navy via-slate-900 to-thai-blue text-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-700 relative overflow-hidden">
+                    <i class="fa-solid fa-trophy absolute -right-8 -bottom-8 text-9xl text-white/5 pointer-events-none"></i>
+
+                    <div class="relative z-10 text-center max-w-xl mx-auto space-y-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-thai-gold/20 text-thai-gold border border-thai-gold/40 text-xs font-bold uppercase tracking-wider mb-2">
+                                Sorteio Oficial & Transparente
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide">
+                                Hora da Verdade no Ringue!
+                            </h2>
+                            <p class="text-slate-300 text-sm mt-1">
+                                Selecione os critérios abaixo e clique para sortear o bilhete campeão.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+                            <div class="w-full sm:w-auto flex-1">
+                                <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Prêmio a Sortear</label>
+                                <input type="text" id="drawPrizeLabel" value="1º Prêmio Principal"
+                                    class="w-full bg-slate-800/90 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-thai-gold">
+                            </div>
+                            <div class="w-full sm:w-auto flex-1">
+                                <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Participantes Elegíveis</label>
+                                <select id="drawPoolMode" onchange="updateEligibleCount()"
+                                    class="w-full bg-slate-800/90 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-thai-gold">
+                                    <option value="paid">Somente Cotas PAGAS (Recomendado)</option>
+                                    <option value="all_sold">PAGAS + RESERVADAS</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-300">
+                            Cotas elegíveis neste sorteio: <strong id="eligibleTicketsCount" class="text-thai-gold text-sm">0</strong>
+                        </div>
+
+                        <div class="py-4">
+                            <div id="drumContainer" class="w-48 h-48 sm:w-56 sm:h-56 mx-auto rounded-full bg-gradient-to-b from-slate-800 to-slate-950 border-4 border-thai-gold shadow-2xl flex flex-col items-center justify-center relative">
+                                <span id="drumStatusLabel" class="text-[11px] uppercase tracking-widest text-slate-400 font-bold mb-1">Bilhete Sorteado</span>
+                                <div id="drumNumber" class="font-display text-5xl sm:text-6xl font-bold text-white tracking-wider">
+                                    ----
+                                </div>
+                                <div id="drumWinnerName" class="text-xs sm:text-sm font-semibold text-thai-gold mt-1.5 px-4 truncate max-w-full">
+                                    Aguardando sorteio
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button id="btnStartDraw" onclick="startRaffleDraw()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-xl font-bold tracking-wider uppercase shadow-lg shadow-red-900/50 transition transform active:scale-95 flex items-center justify-center gap-3 mx-auto">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Realizar Sorteio Agora</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-medal text-thai-gold"></i> Ganhadores Sorteados
+                        </h3>
+                        <button onclick="clearDrawHistory()" class="text-xs text-slate-400 hover:text-red-600 transition" title="Limpar histórico">
+                            Limpar
+                        </button>
+                    </div>
+
+                    <div id="winnersHistoryList" class="flex-1 space-y-3 overflow-y-auto max-h-[420px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: CONFIGURAÇÕES & BACKUP ==================== -->
+        <div id="view-config" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-thai-blue"></i> Dados da Campanha & Meta
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Configure a quantidade total de cotas (até 10.000), combos promocionais e chave PIX.</p>
+                    </div>
+
+                    <form id="settingsForm" onsubmit="saveSettings(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Rifa / Campanha</label>
+                            <input type="text" id="cfgTitle" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição do(s) Prêmio(s)</label>
+                            <textarea id="cfgPrize" rows="2" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Data Prevista do Sorteio</label>
+                                <input type="date" id="cfgDrawDate"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor Unitário da Cota (R$)</label>
+                                <input type="number" step="0.01" min="0.50" id="cfgPrice" oninput="autoCalcGoalHint()" required
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantidade Total de Cotas</label>
+                                <select id="cfgTotalPreset" onchange="handlePresetChange()"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                    <option value="100">100 cotas (000 a 099)</option>
+                                    <option value="500">500 cotas (000 a 499)</option>
+                                    <option value="1000">1.000 cotas (0000 a 0999)</option>
+                                    <option value="5000">5.000 cotas (0000 a 4999)</option>
+                                    <option value="10000">10.000 cotas (0000 a 9999)</option>
+                                    <option value="custom">Personalizado...</option>
+                                </select>
+                                <input type="number" id="cfgTotalCustom" min="10" max="10000" placeholder="Digite entre 10 e 10.000" oninput="autoCalcGoalHint()"
+                                    class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
+                                    Meta de Arrecadação (R$)
+                                    <button type="button" onclick="syncGoalWithTotal()" class="text-[11px] text-thai-blue underline ml-1">Auto</button>
+                                </label>
+                                <input type="number" step="0.01" min="1" id="cfgGoal" required
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <span id="goalHintText" class="text-[11px] text-slate-400">Capacidade máxima: R$ 50.000,00</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase text-thai-gold bg-thai-navy inline-block px-2.5 py-1 rounded-md mb-2">
+                                Combos Promocionais (Opcional)
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mb-2.5">Defina preços fechados para pacotes maiores (deixe em 0 para desativar um combo).</p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 1: Qtd x Preço Total (R$)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="cfgCombo1Qty" min="0" placeholder="Qtd (ex: 10)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" step="0.01" id="cfgCombo1Price" min="0" placeholder="R$ (ex: 40)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 2: Qtd x Preço Total (R$)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="cfgCombo2Qty" min="0" placeholder="Qtd (ex: 25)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" step="0.01" id="cfgCombo2Price" min="0" placeholder="R$ (ex: 90)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Dados PIX para Mensagens WhatsApp</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Chave PIX</label>
+                                    <input type="text" id="cfgPixKey" placeholder="CPF, Celular, E-mail ou Aleatória"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Recebedor / Atleta</label>
+                                    <input type="text" id="cfgPixReceiver" placeholder="Ex: João Silva (Atleta Muay Thai)"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3">
+                            <button type="submit" class="w-full py-3 rounded-xl bg-thai-blue hover:bg-blue-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-database text-emerald-600"></i> Backup e Exportação de Dados
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Seus dados ficam salvos automaticamente neste navegador. Faça backups periódicos por segurança.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="exportJSON()" class="p-4 rounded-xl border border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-left flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-blue-100 text-thai-blue flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-code text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">Exportar Backup (JSON)</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Arquivo completo para restaurar depois.</div>
+                                </div>
+                            </button>
+
+                            <button onclick="exportCSV()" class="p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition text-left flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-csv text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">Planilha de Vendas (CSV)</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Todas as cotas ocupadas para Excel.</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="pt-2">
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Restaurar Backup (.JSON)</label>
+                            <label class="flex items-center justify-center gap-2 w-full p-3.5 border-2 border-dashed border-slate-300 rounded-xl hover:border-thai-blue hover:bg-slate-50 cursor-pointer transition text-sm font-semibold text-slate-600">
+                                <i class="fa-solid fa-upload text-thai-blue"></i>
+                                <span>Selecionar arquivo de backup JSON</span>
+                                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-6 space-y-3">
+                        <h3 class="font-bold text-rose-800 flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Zona de Reinício
+                        </h3>
+                        <p class="text-xs text-rose-700 leading-relaxed">
+                            Deseja encerrar esta campanha e limpar todos os pedidos e números para iniciar uma nova rifa? Recomendamos exportar um backup antes.
+                        </p>
+                        <button onclick="openResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Zerar Cartela / Nova Rifa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL: COMPROVANTE DE COTAS ALEATÓRIAS GERADAS ==================== -->
+    <div id="orderReceiptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
+            <div class="bg-gradient-to-r from-thai-navy to-thai-blue text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-thai-gold font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> Cotas Geradas Aleatoriamente
+                    </span>
+                    <h3 id="receiptModalBuyer" class="font-display text-xl font-bold mt-0.5">Comprovante do Participante</h3>
+                </div>
+                <button onclick="closeOrderReceiptModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <span class="text-slate-400 block uppercase font-bold">Quantidade & Valor</span>
+                        <strong id="receiptModalSummary" class="text-sm text-slate-800">5 cotas • R$ 25,00</strong>
+                    </div>
+                    <div id="receiptModalStatusBadge"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">
+                        Números Sorteados para este Pedido:
+                    </label>
+                    <div id="receiptModalNumbersGrid" class="max-h-36 overflow-y-auto p-3 bg-slate-900 rounded-xl flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-base text-emerald-600"></i> Mensagem Pronta para Enviar
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyReceiptWhatsapp()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> Copiar
+                            </button>
+                            <button type="button" onclick="sendReceiptWhatsappDirect()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-paper-plane"></i> Abrir WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="receiptWhatsappText" rows="5" readonly
+                        class="w-full text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-700 focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="button" onclick="closeOrderReceiptModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-thai-navy hover:bg-slate-800 text-white font-bold text-xs transition">
+                        Concluir e Voltar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: AUDITORIA INDIVIDUAL DE NÚMERO ==================== -->
+    <div id="ticketAuditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-thai-navy text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-thai-gold font-bold">Auditoria de Bilhete</span>
+                    <h3 id="auditTicketTitle" class="font-display text-xl font-bold">Cota 0000</h3>
+                </div>
+                <button onclick="closeAuditModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="auditTicketBody" class="p-6 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAÇÃO DE REINÍCIO ==================== -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="text-center">
+                <h3 class="text-lg font-bold text-slate-800">Zerar todos os 10.000 números?</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                    Esta ação apagará todos os pedidos, compradores, reservas e o histórico de sorteios. Todas as cotas voltarão a ficar disponíveis.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                    Cancelar
+                </button>
+                <button onclick="confirmResetRaffle()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">
+                    Sim, Zerar Tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>🇹🇭 Plataforma de Arrecadação • Rumo ao Mundial de Muay Thai na Tailândia</span>
+            <span>Pronta para publicação gratuita (GitHub Pages / Netlify / Vercel)</span>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'thai_muaythai_raffle_10k_v2';
+
+        const defaultState = {
+            config: {
+                title: 'Rifa Solidária - Mundial na Tailândia',
+                prize: '1º Prêmio: Kit Oficial Muay Thai + Luvas de Couro | 2º Prêmio: Camiseta Exclusiva da Equipe',
+                drawDate: '',
+                totalNumbers: 10000,
+                unitPrice: 5.00,
+                goalAmount: 50000.00,
+                pixKey: '',
+                pixReceiver: '',
+                combos: [
+                    { qty: 10, price: 40.00 },
+                    { qty: 25, price: 90.00 }
+                ]
+            },
+            tickets: {},
+            orders: [],
+            drawHistory: []
+        };
+
+        let appState = loadState();
+        let currentFilter = 'all';
+        let currentOrderFilter = 'all';
+        let currentThousandPage = 0;
+        let activeReceiptOrder = null;
+        let isDrawing = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        config: { ...defaultState.config, ...(parsed.config || {}) },
+                        tickets: parsed.tickets || {},
+                        orders: parsed.orders || [],
+                        drawHistory: parsed.drawHistory || []
+                    };
+                }
+            } catch (e) {
+                console.error('Erro ao carregar dados do localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Erro ao salvar no navegador. Exporte um backup JSON!', 'error');
+            }
+        }
+
+        function formatTicketNumber(num) {
+            const maxIndex = Math.max(0, appState.config.totalNumbers - 1);
+            const digits = Math.max(3, String(maxIndex).length);
+            return String(num).padStart(digits, '0');
+        }
+
+        function formatCurrency(val) {
+            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate) return 'Data a definir';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function calculateOrderTotal(qty) {
+            const unit = Number(appState.config.unitPrice) || 5;
+            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
+            const exactCombo = combos.find(c => Number(c.qty) === Number(qty));
+            if (exactCombo) {
+                const regular = qty * unit;
+                const savings = Math.max(0, regular - exactCombo.price);
+                return { total: exactCombo.price, isPromo: true, savings };
+            }
+            return { total: qty * unit, isPromo: false, savings: 0 };
+        }
+
+        function getPurchaseQty() {
+            return Math.max(1, parseInt(document.getElementById('purchaseQtyInput').value, 10) || 1);
+        }
+
+        function setPurchaseQty(val) {
+            const maxAvail = getAvailableCount();
+            const clamped = Math.max(1, Math.min(maxAvail || 1, val));
+            document.getElementById('purchaseQtyInput').value = clamped;
+            updatePurchaseSummary();
+        }
+
+        function adjustPurchaseQty(delta) {
+            const current = getPurchaseQty();
+            if (current === 1 && delta > 1) {
+                setPurchaseQty(delta);
+            } else {
+                setPurchaseQty(current + delta);
+            }
+        }
+
+        function updatePurchaseSummary() {
+            const qty = getPurchaseQty();
+            const { total, isPromo, savings } = calculateOrderTotal(qty);
+            document.getElementById('purchaseTotalDisplay').textContent = formatCurrency(total);
+
+            const badge = document.getElementById('purchaseDiscountBadge');
+            if (isPromo && savings > 0) {
+                badge.textContent = `🔥 Combo Promocional! Economia de ${formatCurrency(savings)}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderPromoCombos() {
+            const card = document.getElementById('promoCombosCard');
+            const list = document.getElementById('promoCombosList');
+            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
+
+            if (combos.length === 0) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+
+            list.innerHTML = combos.map(c => {
+                const unitEff = c.price / c.qty;
+                return `
+                    <button type="button" onclick="setPurchaseQty(${c.qty})" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+                        <div class="font-display text-lg font-bold text-thai-gold">${c.qty} Cotas</div>
+                        <div class="text-sm font-bold text-white">${formatCurrency(c.price)}</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">${formatCurrency(unitEff)} cada</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getAvailableCount() {
+            const total = appState.config.totalNumbers;
+            const occupied = Object.keys(appState.tickets).length;
+            return Math.max(0, total - occupied);
+        }
+
+        function allocateRandomTickets(quantity) {
+            const total = appState.config.totalNumbers;
+            const availablePool = [];
+            for (let i = 0; i < total; i++) {
+                if (!appState.tickets[i]) {
+                    availablePool.push(i);
+                }
+            }
+
+            if (availablePool.length < quantity) {
+                return null;
+            }
+
+            const picked = [];
+            const n = availablePool.length;
+            for (let i = 0; i < quantity; i++) {
+                const randIdx = i + Math.floor(Math.random() * (n - i));
+                const chosen = availablePool[randIdx];
+                availablePool[randIdx] = availablePool[i];
+                picked.push(chosen);
+            }
+
+            return picked.sort((a, b) => a - b);
+        }
+
+        function processRandomPurchase(e) {
+            e.preventDefault();
+            const qty = getPurchaseQty();
+            const name = document.getElementById('buyName').value.trim();
+            const phone = document.getElementById('buyPhone').value.trim();
+            const status = document.getElementById('buyStatus').value;
+            const notes = document.getElementById('buyNotes').value.trim();
+
+            if (!name || !phone) {
+                showToast('Preencha o nome e o WhatsApp do participante.', 'error');
+                return;
+            }
+
+            const avail = getAvailableCount();
+            if (avail === 0) {
+                showToast('Todas as cotas desta rifa já foram preenchidas!', 'error');
+                return;
+            }
+
+            if (qty > avail) {
+                showToast(`Restam apenas ${avail} cotas disponíveis no momento.`, 'error');
+                setPurchaseQty(avail);
+                return;
+            }
+
+            const assignedNumbers = allocateRandomTickets(qty);
+            if (!assignedNumbers) {
+                showToast('Erro ao sortear cotas disponíveis.', 'error');
+                return;
+            }
+
+            const { total } = calculateOrderTotal(qty);
+            const orderId = 'PED-' + Date.now().toString(36).toUpperCase();
+
+            const newOrder = {
+                id: orderId,
+                name,
+                phone,
+                notes,
+                status,
+                numbers: assignedNumbers,
+                totalAmount: total,
+                createdAt: new Date().toISOString()
+            };
+
+            assignedNumbers.forEach(num => {
+                appState.tickets[num] = {
+                    orderId,
+                    status,
+                    name,
+                    phone
+                };
+            });
+
+            appState.orders.unshift(newOrder);
+            saveState();
+
+            document.getElementById('buyName').value = '';
+            document.getElementById('buyPhone').value = '';
+            document.getElementById('buyNotes').value = '';
+
+            renderAll();
+            openOrderReceiptModal(newOrder);
+            showToast(`${qty} cota(s) gerada(s) aleatoriamente para ${name}!`, 'success');
+        }
+
+        function buildOrderWhatsappMessage(order) {
+            const numsFormatted = order.numbers.map(formatTicketNumber).join(', ');
+            const totalValue = formatCurrency(order.totalAmount);
+            const campaign = appState.config.title;
+            const pixKey = appState.config.pixKey || '[Chave PIX não configurada]';
+            const pixReceiver = appState.config.pixReceiver ? ` (${appState.config.pixReceiver})` : '';
+            const drawDateText = appState.config.drawDate ? `\n📅 Sorteio previsto: ${formatDateBR(appState.config.drawDate)}` : '';
+
+            if (order.status === 'paid') {
+                return `Olá *${order.name}*! 🥊🇹🇭\n\nPagamento confirmado na *${campaign}*!\n✅ Quantidade: *${order.numbers.length} cota(s)*\n🎟️ Seus números da sorte: *${numsFormatted}*\n💰 Valor pago: *${totalValue}*${drawDateText}\n\nMuito obrigado pelo apoio rumo ao Mundial na Tailândia! Boa sorte! 🙏🏆`;
+            } else {
+                return `Olá *${order.name}*! 🥊🇹🇭\n\nSua reserva na *${campaign}* foi registrada!\n🎟️ Quantidade: *${order.numbers.length} cota(s)*\n🔢 Seus números sorteados: *${numsFormatted}*\n💰 Valor total: *${totalValue}*${drawDateText}\n\nPara confirmar seus bilhetes, faça o PIX para:\n🔑 Chave PIX: *${pixKey}*${pixReceiver}\n\nAssim que pagar, envie o comprovante por aqui! Obrigado pelo apoio! 🙏`;
+            }
+        }
+
+        function openOrderReceiptModal(order) {
+            activeReceiptOrder = order;
+            document.getElementById('receiptModalBuyer').textContent = order.name;
+            document.getElementById('receiptModalSummary').textContent = `${order.numbers.length} cota(s) • ${formatCurrency(order.totalAmount)}`;
+
+            const badgeEl = document.getElementById('receiptModalStatusBadge');
+            if (order.status === 'paid') {
+                badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">🔵 Pago Confirmado</span>`;
+            } else {
+                badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">🟡 Reservado (PIX)</span>`;
+            }
+
+            const gridEl = document.getElementById('receiptModalNumbersGrid');
+            gridEl.innerHTML = order.numbers.map(n => `
+                <span class="px-2.5 py-1 rounded-lg bg-thai-blue text-thai-gold font-display font-bold text-xs tracking-wider border border-blue-700">
+                    ${formatTicketNumber(n)}
+                </span>
+            `).join('');
+
+            document.getElementById('receiptWhatsappText').value = buildOrderWhatsappMessage(order);
+
+            const modal = document.getElementById('orderReceiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOrderReceiptModal() {
+            const modal = document.getElementById('orderReceiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeReceiptOrder = null;
+        }
+
+        function copyReceiptWhatsapp() {
+            const textarea = document.getElementById('receiptWhatsappText');
+            copyTextFallback(textarea.value, 'Comprovante copiado para o WhatsApp!');
+        }
+
+        function sendReceiptWhatsappDirect() {
+            if (!activeReceiptOrder) return;
+            const rawPhone = (activeReceiptOrder.phone || '').replace(/\D/g, '');
+            const text = encodeURIComponent(document.getElementById('receiptWhatsappText').value);
+            const phoneWithCountry = rawPhone.length >= 10 && !rawPhone.startsWith('55') ? `55${rawPhone}` : rawPhone;
+            const url = phoneWithCountry
+                ? `https://wa.me/${phoneWithCountry}?text=${text}`
+                : `https://wa.me/?text=${text}`;
+            openExternalLinkSafely(url);
+        }
+
+        function openExternalLinkSafely(url) {
+            try {
+                const win = window.open(url, '_blank', 'noopener,noreferrer');
+                if (!win) {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            } catch (e) {
+                showToast('Não foi possível abrir o link externo neste ambiente.', 'info');
+            }
+        }
+
+        function setOrderFilter(filter) {
+            currentOrderFilter = filter;
+            document.querySelectorAll('.ofilter-btn').forEach(btn => {
+                const f = btn.getAttribute('data-ofilter');
+                if (f === filter) {
+                    btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white shadow-xs transition';
+                } else {
+                    if (f === 'reserved') btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition';
+                    else if (f === 'paid') btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition';
+                    else btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            renderOrdersList();
+        }
+
+        function renderOrdersList() {
+            const container = document.getElementById('ordersListContainer');
+            const query = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+
+            const allCount = appState.orders.length;
+            const reservedCount = appState.orders.filter(o => o.status === 'reserved').length;
+            const paidCount = appState.orders.filter(o => o.status === 'paid').length;
+
+            document.getElementById('navOrdersCount').textContent = allCount;
+            document.getElementById('ocount-all').textContent = allCount;
+            document.getElementById('ocount-reserved').textContent = reservedCount;
+            document.getElementById('ocount-paid').textContent = paidCount;
+
+            const filtered = appState.orders.filter(order => {
+                if (currentOrderFilter !== 'all' && order.status !== currentOrderFilter) return false;
+                if (!query) return true;
+                const matchName = order.name.toLowerCase().includes(query);
+                const matchPhone = (order.phone || '').toLowerCase().includes(query);
+                const matchNum = order.numbers.some(n => formatTicketNumber(n).includes(query) || String(n) === query);
+                return matchName || matchPhone || matchNum;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400">
+                        <i class="fa-solid fa-ticket text-4xl mb-2 opacity-40"></i>
+                        <p class="font-medium text-sm">Nenhum pedido encontrado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(order => {
+                const isPaid = order.status === 'paid';
+                const statusBadge = isPaid
+                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🔵 Pago</span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🟡 Pendente PIX</span>`;
+
+                const previewNums = order.numbers.slice(0, 18).map(n =>
+                    `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-display font-bold text-xs text-slate-700">${formatTicketNumber(n)}</span>`
+                ).join('');
+                const extraNums = order.numbers.length > 18
+                    ? `<span class="px-2 py-0.5 rounded bg-thai-blue text-white font-bold text-xs">+${order.numbers.length - 18} cotas</span>`
+                    : '';
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${statusBadge}
+                                <span class="font-bold text-base text-slate-800">${escapeHTML(order.name)}</span>
+                                <span class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(order.phone)}</span>
+                                <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${order.numbers.length} cota(s) • ${formatCurrency(order.totalAmount)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                ${previewNums}
+                                ${extraNums}
+                            </div>
+                            ${order.notes ? `<p class="text-xs text-slate-400 italic">Obs: ${escapeHTML(order.notes)}</p>` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
+                            ${!isPaid ? `
+                                <button onclick="markOrderPaid('${order.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i> Confirmar PIX
+                                </button>
+                            ` : ''}
+                            <button onclick="viewOrderReceiptById('${order.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Ver / Enviar
+                            </button>
+                            <button onclick="cancelOrderById('${order.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="Cancelar pedido e liberar números">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markOrderPaid(orderId) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.status = 'paid';
+            order.numbers.forEach(num => {
+                if (appState.tickets[num]) {
+                    appState.tickets[num].status = 'paid';
+                }
+            });
+            saveState();
+            renderAll();
+            showToast(`Pagamento confirmado para ${order.name}!`, 'success');
+        }
+
+        function viewOrderReceiptById(orderId) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (order) openOrderReceiptModal(order);
+        }
+
+        function cancelOrderById(orderId) {
+            const idx = appState.orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            const order = appState.orders[idx];
+            order.numbers.forEach(num => {
+                delete appState.tickets[num];
+            });
+            appState.orders.splice(idx, 1);
+            saveState();
+            renderAll();
+            showToast(`Pedido de ${order.name} cancelado e ${order.numbers.length} cota(s) liberada(s).`, 'info');
+        }
+
+        function getBuyerShareUrl() {
+            try {
+                const href = window.location && window.location.href ? window.location.href : '';
+                if (!href || href.startsWith('about:') || href.startsWith('blob:')) {
+                    return 'https://rumo-ao-mundial-tailandia.netlify.app/';
+                }
+                const url = new URL(href);
+                url.searchParams.set('modo', 'comprador');
+                return url.toString();
+            } catch (e) {
+                return 'https://rumo-ao-mundial-tailandia.netlify.app/';
+            }
+        }
+
+        function buildBuyerPromoMessage() {
+            const shareUrl = getBuyerShareUrl();
+            const campaign = appState.config.title;
+            const prize = appState.config.prize;
+            const unitPrice = formatCurrency(appState.config.unitPrice);
+            const drawDateText = appState.config.drawDate ? `\n📅 *Sorteio:* ${formatDateBR(appState.config.drawDate)}` : '';
+
+            return `🥊🇹🇭 *${campaign}* 🇹🇭🥊\n\nApoie nossa jornada rumo ao Mundial na Tailândia e concorra a prêmios incríveis!\n\n🎁 *Prêmios:* ${prize}\n🎟️ *Valor da cota:* ${unitPrice}${drawDateText}\n\n👉 *Garanta suas cotas aqui:*\n${shareUrl}`;
+        }
+
+        function renderBuyerShareBox() {
+            const input = document.getElementById('buyerShareLinkInput');
+            if (input) {
+                input.value = getBuyerShareUrl();
+            }
+        }
+
+        function copyTextFallback(text, successMsg) {
+            try {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.setAttribute('readonly', '');
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                tempArea.setSelectionRange(0, 99999);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(tempArea);
+                if (ok) {
+                    showToast(successMsg, 'success');
+                } else {
+                    showToast('Copie o texto manualmente do campo exibido.', 'info');
+                }
+            } catch (e) {
+                showToast('Não foi possível copiar o link automaticamente.', 'error');
+            }
+        }
+
+        function copyBuyerShareLink() {
+            const url = getBuyerShareUrl();
+            copyTextFallback(url, 'Link para compradores copiado!');
+        }
+
+        function copyBuyerPromoText() {
+            const msg = buildBuyerPromoMessage();
+            copyTextFallback(msg, 'Texto completo de divulgação copiado!');
+        }
+
+        function openBuyerPromoWhatsapp() {
+            const encoded = encodeURIComponent(buildBuyerPromoMessage());
+            openExternalLinkSafely(`https://wa.me/?text=${encoded}`);
+        }
+
+        function renderAll() {
+            try {
+                renderHeaderAndKPIs();
+                renderPromoCombos();
+                updatePurchaseSummary();
+                renderRecentOrdersFeed();
+                renderBuyerShareBox();
+                renderOrdersList();
+                renderThousandTabs();
+                renderGrid();
+                populateSettingsForm();
+                updateEligibleCount();
+                renderWinnersHistory();
+            } catch (err) {
+                console.error('Erro ao renderizar interface:', err);
+            }
+        }
+
+        function renderHeaderAndKPIs() {
+            const { title, prize, drawDate, totalNumbers, unitPrice, goalAmount } = appState.config;
+            const maxLabel = formatTicketNumber(totalNumbers - 1);
+            const minLabel = formatTicketNumber(0);
+
+            document.getElementById('headerTitle').textContent = title;
+            document.getElementById('bannerPrizeDesc').innerHTML = `<i class="fa-solid fa-gift text-thai-red mr-1.5"></i> ${escapeHTML(prize)}`;
+            document.getElementById('headerDrawDate').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatDateBR(drawDate)}`;
+            document.getElementById('kpiUnitPrice').textContent = formatCurrency(unitPrice);
+            document.getElementById('kpiTotalNumbers').textContent = totalNumbers.toLocaleString('pt-BR');
+            document.getElementById('kpiRangeLabel').textContent = `${minLabel} a ${maxLabel}`;
+            document.getElementById('infoRangeText').textContent = `${minLabel} a ${maxLabel}`;
+
+            let paidCount = 0;
+            let reservedCount = 0;
+
+            for (let i = 0; i < totalNumbers; i++) {
+                const t = appState.tickets[i];
+                if (t && t.status === 'paid') paidCount++;
+                else if (t && t.status === 'reserved') reservedCount++;
+            }
+
+            const availableCount = totalNumbers - paidCount - reservedCount;
+
+            let paidAmount = 0;
+            let reservedAmount = 0;
+            appState.orders.forEach(o => {
+                if (o.status === 'paid') paidAmount += Number(o.totalAmount || 0);
+                else if (o.status === 'reserved') reservedAmount += Number(o.totalAmount || 0);
+            });
+
+            const goal = Number(goalAmount) || (totalNumbers * unitPrice);
+            const remaining = Math.max(0, goal - paidAmount);
+
+            const paidPct = goal > 0 ? Math.min(100, (paidAmount / goal) * 100) : 0;
+            const reservedPct = goal > 0 ? Math.min(100 - paidPct, (reservedAmount / goal) * 100) : 0;
+
+            document.getElementById('kpiPaidAmount').textContent = formatCurrency(paidAmount);
+            document.getElementById('kpiPaidCount').textContent = `${paidCount.toLocaleString('pt-BR')} ${paidCount === 1 ? 'cota paga' : 'cotas pagas'}`;
+
+            document.getElementById('kpiReservedAmount').textContent = formatCurrency(reservedAmount);
+            document.getElementById('kpiReservedCount').textContent = `${reservedCount.toLocaleString('pt-BR')} ${reservedCount === 1 ? 'cota reservada' : 'cotas reservadas'}`;
+
+            document.getElementById('kpiRemainingAmount').textContent = formatCurrency(remaining);
+            document.getElementById('kpiAvailableCount').textContent = `${availableCount.toLocaleString('pt-BR')} ${availableCount === 1 ? 'disponível' : 'disponíveis'}`;
+
+            document.getElementById('kpiGoalAmount').textContent = formatCurrency(goal);
+            document.getElementById('kpiGoalPercent').textContent = `${paidPct.toFixed(1)}% concluído (pago)`;
+
+            document.getElementById('barPaid').style.width = `${paidPct}%`;
+            document.getElementById('barReserved').style.width = `${reservedPct}%`;
+            document.getElementById('progressSummaryText').textContent = `${paidPct.toFixed(1)}% Pago • ${reservedPct.toFixed(1)}% Reservado`;
+
+            document.getElementById('count-all').textContent = totalNumbers.toLocaleString('pt-BR');
+            document.getElementById('count-available').textContent = availableCount.toLocaleString('pt-BR');
+            document.getElementById('count-reserved').textContent = reservedCount.toLocaleString('pt-BR');
+            document.getElementById('count-paid').textContent = paidCount.toLocaleString('pt-BR');
+        }
+
+        function renderRecentOrdersFeed() {
+            const feed = document.getElementById('recentOrdersFeed');
+            const recent = appState.orders.slice(0, 4);
+            if (recent.length === 0) {
+                feed.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma participação registrada ainda.</p>`;
+                return;
+            }
+            feed.innerHTML = recent.map(o => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="min-w-0 pr-2">
+                        <div class="font-bold text-slate-800 truncate">${escapeHTML(o.name)}</div>
+                        <div class="text-[11px] text-slate-500">${o.numbers.length} cota(s) • ${formatCurrency(o.totalAmount)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${o.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                        ${o.status === 'paid' ? 'Pago' : 'PIX'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderThousandTabs() {
+            const container = document.getElementById('thousandTabsContainer');
+            const total = appState.config.totalNumbers;
+            const pageSize = 1000;
+            const numPages = Math.ceil(total / pageSize);
+
+            if (currentThousandPage >= numPages) {
+                currentThousandPage = 0;
+            }
+
+            let html = '';
+            for (let p = 0; p < numPages; p++) {
+                const start = p * pageSize;
+                const end = Math.min(total - 1, (p + 1) * pageSize - 1);
+                const active = p === currentThousandPage;
+                html += `
+                    <button type="button" onclick="selectThousandPage(${p})"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${active ? 'bg-thai-blue text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        ${formatTicketNumber(start)} - ${formatTicketNumber(end)}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function selectThousandPage(pageIdx) {
+            currentThousandPage = pageIdx;
+            renderThousandTabs();
+            renderGrid();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const f = btn.getAttribute('data-filter');
+                if (f === filter) {
+                    btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white shadow-xs transition';
+                } else {
+                    if (f === 'reserved') btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition';
+                    else if (f === 'paid') btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-blue-100 text-thai-blue hover:bg-blue-200 transition';
+                    else btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            renderGrid();
+        }
+
+        function handleMapSearch() {
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('numbersGrid');
+            const emptyState = document.getElementById('emptySearchState');
+            const headingEl = document.getElementById('mapRangeHeading');
+            const tabsWrapper = document.getElementById('thousandTabsWrapper');
+            const searchQuery = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const total = appState.config.totalNumbers;
+
+            grid.innerHTML = '';
+            let startIdx = currentThousandPage * 1000;
+            let endIdx = Math.min(total - 1, startIdx + 999);
+
+            const isGlobalQuery = searchQuery.length > 0 || currentFilter === 'paid' || currentFilter === 'reserved';
+            if (isGlobalQuery) {
+                startIdx = 0;
+                endIdx = total - 1;
+                tabsWrapper.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                tabsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            let renderedCount = 0;
+            const maxRenderLimit = 1000;
+            const fragment = document.createDocumentFragment();
+
+            for (let i = startIdx; i <= endIdx; i++) {
+                const ticket = appState.tickets[i] || { status: 'available', name: '' };
+                const formattedNum = formatTicketNumber(i);
+
+                if (currentFilter !== 'all' && ticket.status !== currentFilter) continue;
+
+                if (searchQuery) {
+                    const matchNum = formattedNum.includes(searchQuery) || String(i) === searchQuery;
+                    const matchName = ticket.name && ticket.name.toLowerCase().includes(searchQuery);
+                    if (!matchNum && !matchName) continue;
+                }
+
+                if (renderedCount >= maxRenderLimit) break;
+                renderedCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => openAuditModal(i);
+
+                let baseClasses = 'relative rounded-lg p-1.5 flex flex-col items-center justify-center transition border text-center select-none min-h-[52px] ';
+                if (ticket.status === 'paid') {
+                    baseClasses += 'bg-thai-blue border-blue-900 text-white hover:bg-blue-800 ';
+                } else if (ticket.status === 'reserved') {
+                    baseClasses += 'bg-amber-400 border-amber-500 text-slate-900 hover:bg-amber-300 ';
+                } else {
+                    baseClasses += 'bg-emerald-50/70 border-emerald-300 text-emerald-900 hover:bg-emerald-100 ';
+                }
+                btn.className = baseClasses;
+
+                const buyerLabel = ticket.name
+                    ? `<span class="text-[9px] font-medium truncate w-full mt-0.5 opacity-90">${escapeHTML(ticket.name.split(' ')[0])}</span>`
+                    : `<span class="text-[9px] opacity-50 mt-0.5">Livre</span>`;
+
+                btn.innerHTML = `
+                    <span class="font-display font-bold text-sm leading-none tracking-wide">${formattedNum}</span>
+                    ${buyerLabel}
+                `;
+                fragment.appendChild(btn);
+            }
+
+            grid.appendChild(fragment);
+
+            if (isGlobalQuery) {
+                headingEl.textContent = `Resultados filtrados: ${renderedCount} cota(s) exibida(s)`;
+            } else {
+                headingEl.textContent = `Exibindo cotas ${formatTicketNumber(startIdx)} a ${formatTicketNumber(endIdx)} (Clique em qualquer número para auditar)`;
+            }
+
+            if (renderedCount === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        function openAuditModal(num) {
+            const ticket = appState.tickets[num];
+            const modal = document.getElementById('ticketAuditModal');
+            document.getElementById('auditTicketTitle').textContent = `Bilhete ${formatTicketNumber(num)}`;
+
+            const body = document.getElementById('auditTicketBody');
+            if (!ticket) {
+                body.innerHTML = `
+                    <div class="text-center py-4 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">🟢 Cota Disponível</span>
+                        <p class="text-xs text-slate-500">Este número ainda não foi sorteado para nenhum comprador. Ele entra automaticamente no pool de atribuição aleatória na aba <strong>Comprar Cotas</strong>.</p>
+                        <button onclick="closeAuditModal(); switchTab('comprar');" class="w-full py-2.5 rounded-xl bg-thai-blue text-white font-bold text-xs">
+                            Ir para Compra Aleatória
+                        </button>
+                    </div>
+                `;
+            } else {
+                const order = appState.orders.find(o => o.id === ticket.orderId);
+                body.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-500 font-bold uppercase">Status</span>
+                            <span class="px-2.5 py-1 rounded-full font-bold ${ticket.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${ticket.status === 'paid' ? '🔵 Pago Confirmado' : '🟡 Reservado (Aguardando PIX)'}
+                            </span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <div class="text-slate-400 font-bold uppercase">Comprador</div>
+                            <div class="text-sm font-bold text-slate-800">${escapeHTML(ticket.name)}</div>
+                            <div class="text-slate-600"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(ticket.phone || 'Não informado')}</div>
+                        </div>
+                        ${order ? `
+                            <div class="pt-2 flex flex-col gap-2">
+                                <button onclick="closeAuditModal(); openOrderReceiptModal(appState.orders.find(o => o.id === '${order.id}'));" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i> Ver Pedido Completo (${order.numbers.length} cotas)
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAuditModal() {
+            const modal = document.getElementById('ticketAuditModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateEligibleCount() {
+            const mode = document.getElementById('drawPoolMode').value;
+            const eligible = getEligibleTickets(mode);
+            document.getElementById('eligibleTicketsCount').textContent = eligible.length.toLocaleString('pt-BR');
+        }
+
+        function getEligibleTickets(mode) {
+            const eligible = [];
+            for (let i = 0; i < appState.config.totalNumbers; i++) {
+                const t = appState.tickets[i];
+                if (!t) continue;
+                if (mode === 'paid' && t.status === 'paid') {
+                    eligible.push({ number: i, ...t });
+                } else if (mode === 'all_sold' && (t.status === 'paid' || t.status === 'reserved')) {
+                    eligible.push({ number: i, ...t });
+                }
+            }
+            return eligible;
+        }
+
+        async function startRaffleDraw() {
+            if (isDrawing) return;
+
+            const mode = document.getElementById('drawPoolMode').value;
+            const eligible = getEligibleTickets(mode);
+
+            if (eligible.length === 0) {
+                showToast('Não há cotas elegíveis para realizar o sorteio com este filtro!', 'error');
+                return;
+            }
+
+            isDrawing = true;
+            const btn = document.getElementById('btnStartDraw');
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+            let synth = null;
+            try {
+                await Tone.start();
+                synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 }
+                }).toDestination();
+            } catch (e) {}
+
+            const drumNumberEl = document.getElementById('drumNumber');
+            const drumWinnerEl = document.getElementById('drumWinnerName');
+            const drumStatusEl = document.getElementById('drumStatusLabel');
+            const drumContainer = document.getElementById('drumContainer');
+
+            drumContainer.classList.remove('animate-gold-pulse');
+            drumStatusEl.textContent = 'Sorteando...';
+            drumWinnerEl.textContent = 'Cruzando as luvas...';
+
+            const winnerIndex = Math.floor(Math.random() * eligible.length);
+            const winner = eligible[winnerIndex];
+
+            let step = 0;
+            const totalSteps = 38;
+
+            function tickRoulette() {
+                step++;
+                const randomPreview = eligible[Math.floor(Math.random() * eligible.length)];
+                drumNumberEl.textContent = formatTicketNumber(randomPreview.number);
+
+                if (synth) {
+                    try {
+                        const pitch = 280 + (step * 10);
+                        synth.triggerAttackRelease(pitch, '32n');
+                    } catch (e) {}
+                }
+
+                if (step < totalSteps) {
+                    const delay = 45 + Math.pow(step / totalSteps, 2.4) * 260;
+                    setTimeout(tickRoulette, delay);
+                } else {
+                    drumNumberEl.textContent = formatTicketNumber(winner.number);
+                    drumStatusEl.textContent = '🏆 GANHADOR OFICIAL 🏆';
+                    drumWinnerEl.textContent = winner.name;
+                    drumContainer.classList.add('animate-gold-pulse');
+
+                    if (synth) {
+                        try {
+                            const poly = new Tone.PolySynth(Tone.Synth).toDestination();
+                            poly.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n');
+                        } catch (e) {}
+                    }
+
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 120,
+                            spread: 80,
+                            origin: { y: 0.6 },
+                            colors: ['#DC2626', '#1E3A8A', '#F59E0B', '#FFFFFF']
+                        });
+                    }
+
+                    const prizeLabel = document.getElementById('drawPrizeLabel').value.trim() || 'Prêmio Sorteado';
+                    appState.drawHistory.unshift({
+                        id: Date.now(),
+                        prize: prizeLabel,
+                        number: winner.number,
+                        name: winner.name,
+                        phone: winner.phone || '',
+                        status: winner.status,
+                        timestamp: new Date().toLocaleString('pt-BR')
+                    });
+
+                    saveState();
+                    renderWinnersHistory();
+
+                    isDrawing = false;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+            }
+
+            tickRoulette();
+        }
+
+        function renderWinnersHistory() {
+            const container = document.getElementById('winnersHistoryList');
+            if (!appState.drawHistory || appState.drawHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <i class="fa-solid fa-award text-3xl mb-2 opacity-50"></i>
+                        <p class="text-xs">Nenhum sorteio realizado ainda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.drawHistory.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <div class="w-14 h-12 rounded-xl bg-thai-navy text-thai-gold font-display font-bold text-base flex items-center justify-center shrink-0 border border-thai-gold/40">
+                        ${formatTicketNumber(item.number)}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-bold uppercase text-thai-red truncate">${escapeHTML(item.prize)}</div>
+                        <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(item.name)}</div>
+                        <div class="text-[11px] text-slate-400">${item.timestamp}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearDrawHistory() {
+            appState.drawHistory = [];
+            saveState();
+            renderWinnersHistory();
+            showToast('Histórico de sorteios limpo.', 'info');
+        }
+
+        function populateSettingsForm() {
+            const c = appState.config;
+            document.getElementById('cfgTitle').value = c.title;
+            document.getElementById('cfgPrize').value = c.prize;
+            document.getElementById('cfgDrawDate').value = c.drawDate || '';
+            document.getElementById('cfgPrice').value = c.unitPrice;
+            document.getElementById('cfgGoal').value = c.goalAmount;
+            document.getElementById('cfgPixKey').value = c.pixKey || '';
+            document.getElementById('cfgPixReceiver').value = c.pixReceiver || '';
+
+            const c1 = (c.combos && c.combos[0]) || { qty: 0, price: 0 };
+            const c2 = (c.combos && c.combos[1]) || { qty: 0, price: 0 };
+            document.getElementById('cfgCombo1Qty').value = c1.qty || '';
+            document.getElementById('cfgCombo1Price').value = c1.price || '';
+            document.getElementById('cfgCombo2Qty').value = c2.qty || '';
+            document.getElementById('cfgCombo2Price').value = c2.price || '';
+
+            const presets = ['100', '500', '1000', '5000', '10000'];
+            const presetSelect = document.getElementById('cfgTotalPreset');
+            const customInput = document.getElementById('cfgTotalCustom');
+
+            if (presets.includes(String(c.totalNumbers))) {
+                presetSelect.value = String(c.totalNumbers);
+                customInput.classList.add('hidden');
+            } else {
+                presetSelect.value = 'custom';
+                customInput.classList.remove('hidden');
+                customInput.value = c.totalNumbers;
+            }
+
+            autoCalcGoalHint();
+        }
+
+        function handlePresetChange() {
+            const val = document.getElementById('cfgTotalPreset').value;
+            const customInput = document.getElementById('cfgTotalCustom');
+            if (val === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+            autoCalcGoalHint();
+        }
+
+        function getSelectedTotalNumbers() {
+            const preset = document.getElementById('cfgTotalPreset').value;
+            if (preset === 'custom') {
+                return Math.max(10, Math.min(10000, parseInt(document.getElementById('cfgTotalCustom').value, 10) || 10000));
+            }
+            return parseInt(preset, 10);
+        }
+
+        function autoCalcGoalHint() {
+            const total = getSelectedTotalNumbers();
+            const price = parseFloat(document.getElementById('cfgPrice').value) || 0;
+            document.getElementById('goalHintText').textContent = `Capacidade máxima: ${formatCurrency(total * price)}`;
+        }
+
+        function syncGoalWithTotal() {
+            const total = getSelectedTotalNumbers();
+            const price = parseFloat(document.getElementById('cfgPrice').value) || 0;
+            document.getElementById('cfgGoal').value = (total * price).toFixed(2);
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const newTotal = getSelectedTotalNumbers();
+            const newPrice = parseFloat(document.getElementById('cfgPrice').value) || 5;
+            const newGoal = parseFloat(document.getElementById('cfgGoal').value) || (newTotal * newPrice);
+
+            const c1Qty = parseInt(document.getElementById('cfgCombo1Qty').value, 10) || 0;
+            const c1Price = parseFloat(document.getElementById('cfgCombo1Price').value) || 0;
+            const c2Qty = parseInt(document.getElementById('cfgCombo2Qty').value, 10) || 0;
+            const c2Price = parseFloat(document.getElementById('cfgCombo2Price').value) || 0;
+
+            const combos = [];
+            if (c1Qty > 0 && c1Price > 0) combos.push({ qty: c1Qty, price: c1Price });
+            if (c2Qty > 0 && c2Price > 0) combos.push({ qty: c2Qty, price: c2Price });
+
+            appState.config = {
+                title: document.getElementById('cfgTitle').value.trim(),
+                prize: document.getElementById('cfgPrize').value.trim(),
+                drawDate: document.getElementById('cfgDrawDate').value,
+                totalNumbers: newTotal,
+                unitPrice: newPrice,
+                goalAmount: newGoal,
+                pixKey: document.getElementById('cfgPixKey').value.trim(),
+                pixReceiver: document.getElementById('cfgPixReceiver').value.trim(),
+                combos
+            };
+
+            saveState();
+            renderAll();
+            showToast('Configurações salvas com sucesso!', 'success');
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-rifa-tailandia-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON baixado com sucesso!', 'success');
+        }
+
+        function exportCSV() {
+            const rows = [['Pedido', 'Cota', 'Status', 'Comprador', 'Telefone']];
+            for (let i = 0; i < appState.config.totalNumbers; i++) {
+                const t = appState.tickets[i];
+                if (!t) continue;
+                const statusPt = t.status === 'paid' ? 'Pago' : 'Reservado';
+                rows.push([
+                    t.orderId || '',
+                    formatTicketNumber(i),
+                    statusPt,
+                    `"${(t.name || '').replace(/"/g, '""')}"`,
+                    `"${(t.phone || '').replace(/"/g, '""')}"`
+                ]);
+            }
+            const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cotas-vendidas-tailandia-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Planilha CSV exportada com sucesso!', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported.config || !imported.tickets) {
+                        throw new Error('Formato inválido');
+                    }
+                    appState = {
+                        config: { ...defaultState.config, ...imported.config },
+                        tickets: imported.tickets,
+                        orders: imported.orders || [],
+                        drawHistory: imported.drawHistory || []
+                    };
+                    saveState();
+                    renderAll();
+                    showToast('Backup restaurado com sucesso!', 'success');
+                } catch (err) {
+                    showToast('Arquivo JSON inválido ou corrompido.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetConfirmModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetConfirmModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetRaffle() {
+            appState.tickets = {};
+            appState.orders = [];
+            appState.drawHistory = [];
+            saveState();
+            closeResetConfirmModal();
+            renderAll();
+            switchTab('comprar');
+            showToast('Cartela zerada! Pronta para uma nova campanha.', 'info');
+        }
+
+        function switchTab(tabName) {
+            ['comprar', 'pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add(t === 'comprar' ? 'bg-thai-red' : 'bg-thai-blue', 'text-white', 'shadow');
+                    btn.classList.remove('text-slate-300');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('bg-thai-red', 'bg-thai-blue', 'text-white', 'shadow');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+            if (tabName === 'sorteio') {
+                updateEligibleCount();
+            } else if (tabName === 'mapa') {
+                renderThousandTabs();
+                renderGrid();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-thai-navy text-white border border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function bootPlatform() {
+            try {
+                if (!appState || !appState.config) {
+                    appState = JSON.parse(JSON.stringify(defaultState));
+                }
+                renderAll();
+                switchTab('comprar');
+            } catch (e) {
+                console.error('Erro na inicialização:', e);
+            }
+        }
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(bootPlatform, 0);
+        } else {
+            window.addEventListener('DOMContentLoaded', bootPlatform);
+            window.addEventListener('load', bootPlatform);
+        }
+    </script>
+</body>
+</html>
