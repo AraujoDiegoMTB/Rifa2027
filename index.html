@@ -121,7 +121,9 @@
 
                     <div id="loginAdminBox" class="hidden border-t border-slate-100 pt-4 text-center space-y-1.5">
                         <p class="text-[11px] text-slate-500">Ainda não há organizador cadastrado nesta rifa.</p>
-                       
+                        <button type="button" onclick="handleAdminSetup()" class="text-xs font-bold text-thai-blue hover:underline">
+                            <i class="fa-solid fa-user-shield mr-1"></i>Sou o organizador: usar este e-mail como administrador
+                        </button>
                     </div>
                 </div>
             </div>
@@ -975,7 +977,7 @@
                 goalAmount: 50000.00,
                 pixKey: '',
                 pixReceiver: '',
-                adminEmail: '',
+                adminEmail: 'daraujomaf@gmail.com',
                 combos: [
                     { qty: 10, price: 40.00 },
                     { qty: 25, price: 90.00 }
@@ -1000,7 +1002,11 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     const state = {
-                        config: { ...defaultState.config, ...(parsed.config || {}) },
+                        config: {
+                            ...defaultState.config,
+                            ...(parsed.config || {}),
+                            adminEmail: (parsed.config && parsed.config.adminEmail) ? parsed.config.adminEmail : 'daraujomaf@gmail.com'
+                        },
                         tickets: parsed.tickets || {},
                         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                         drawHistory: Array.isArray(parsed.drawHistory) ? parsed.drawHistory : []
@@ -2170,7 +2176,7 @@
                         config: {
                             ...defaultState.config,
                             ...imported.config,
-                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || ''
+                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || 'daraujomaf@gmail.com'
                         },
                         tickets: imported.tickets,
                         orders: imported.orders || [],
@@ -2289,9 +2295,15 @@
             return !!currentUser && currentUser.role === 'admin';
         }
 
+        const PRIMARY_ADMIN_EMAIL = 'daraujomaf@gmail.com';
+
         function resolveRole(email) {
+            const normalized = normalizeEmail(email);
             const adminEmail = normalizeEmail(appState.config.adminEmail);
-            return adminEmail && adminEmail === email ? 'admin' : 'buyer';
+            if (normalized === PRIMARY_ADMIN_EMAIL || (adminEmail && adminEmail === normalized)) {
+                return 'admin';
+            }
+            return 'buyer';
         }
 
         function loadSession() {
