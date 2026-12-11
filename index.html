@@ -977,7 +977,7 @@
                 goalAmount: 50000.00,
                 pixKey: '',
                 pixReceiver: '',
-                adminEmail: 'daraujomaf@gmail.com',
+                adminEmail: '',
                 combos: [
                     { qty: 10, price: 40.00 },
                     { qty: 25, price: 90.00 }
@@ -1002,11 +1002,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     const state = {
-                        config: {
-                            ...defaultState.config,
-                            ...(parsed.config || {}),
-                            adminEmail: (parsed.config && parsed.config.adminEmail) ? parsed.config.adminEmail : 'daraujomaf@gmail.com'
-                        },
+                        config: { ...defaultState.config, ...(parsed.config || {}) },
                         tickets: parsed.tickets || {},
                         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                         drawHistory: Array.isArray(parsed.drawHistory) ? parsed.drawHistory : []
@@ -2176,7 +2172,7 @@
                         config: {
                             ...defaultState.config,
                             ...imported.config,
-                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || 'daraujomaf@gmail.com'
+                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || ''
                         },
                         tickets: imported.tickets,
                         orders: imported.orders || [],
@@ -2295,15 +2291,9 @@
             return !!currentUser && currentUser.role === 'admin';
         }
 
-        const PRIMARY_ADMIN_EMAIL = 'daraujomaf@gmail.com';
-
         function resolveRole(email) {
-            const normalized = normalizeEmail(email);
             const adminEmail = normalizeEmail(appState.config.adminEmail);
-            if (normalized === PRIMARY_ADMIN_EMAIL || (adminEmail && adminEmail === normalized)) {
-                return 'admin';
-            }
-            return 'buyer';
+            return adminEmail && adminEmail === email ? 'admin' : 'buyer';
         }
 
         function loadSession() {
