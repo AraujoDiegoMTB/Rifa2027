@@ -63,12 +63,72 @@
         .animate-gold-pulse {
             animation: pulseGold 2s infinite;
         }
+        /* Enquanto ninguém está logado, só a tela de login aparece */
+        body.auth-locked > header,
+        body.auth-locked > main,
+        body.auth-locked > footer {
+            display: none !important;
+        }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+<body class="auth-locked bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
     <!-- Top Thai Flag Accent Stripe -->
     <div class="h-2 w-full thai-stripe"></div>
+
+    <!-- ==================== TELA DE LOGIN (E-MAIL) ==================== -->
+    <section id="loginScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-thai-navy via-slate-900 to-thai-blue">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+                <div class="h-1.5 w-full thai-stripe"></div>
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="text-center space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-thai-red to-thai-redDark flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-hand-fist text-3xl text-thai-gold"></i>
+                        </div>
+                        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-red-50 text-thai-red border border-red-100 px-2.5 py-1 rounded-full">
+                            🇹🇭 Rumo ao Mundial
+                        </span>
+                        <h1 id="loginTitle" class="font-display text-2xl font-bold tracking-wide text-thai-navy">
+                            Rifa Solidária - Mundial na Tailândia
+                        </h1>
+                        <p id="loginMeta" class="text-xs font-semibold text-slate-500"></p>
+                        <p class="text-sm text-slate-500">
+                            Entre com seu e-mail para comprar números e acompanhar os que você já tem.
+                        </p>
+                    </div>
+
+                    <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="loginEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Seu e-mail</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="email" id="loginEmail" required autocomplete="email" inputmode="email"
+                                    placeholder="voce@exemplo.com" oninput="clearLoginError()"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            </div>
+                            <p id="loginError" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-lg font-bold tracking-wider uppercase shadow-lg shadow-red-900/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>Entrar</span>
+                        </button>
+                    </form>
+
+                    <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+                        Não precisa de senha. Seu e-mail identifica as suas compras neste dispositivo.
+                    </p>
+
+                    <div id="loginAdminBox" class="hidden border-t border-slate-100 pt-4 text-center space-y-1.5">
+                        <p class="text-[11px] text-slate-500">Ainda não há organizador cadastrado nesta rifa.</p>
+                        <button type="button" onclick="handleAdminSetup()" class="text-xs font-bold text-thai-blue hover:underline">
+                            <i class="fa-solid fa-user-shield mr-1"></i>Sou o organizador: usar este e-mail como administrador
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Header / Hero Banner -->
     <header class="bg-thai-navy text-white shadow-lg sticky top-0 z-30">
@@ -95,7 +155,8 @@
                 </div>
 
                 <!-- Navigation Tabs -->
-                <nav class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
+                <div class="flex flex-col md:flex-row md:items-center gap-3 w-full md:w-auto">
+                <nav id="adminNav" data-role="admin" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
                     <button onclick="switchTab('comprar')" id="tab-comprar" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
                         <i class="fa-solid fa-ticket"></i>
                         <span>Comprar Cotas</span>
@@ -117,6 +178,31 @@
                         <span>Config</span>
                     </button>
                 </nav>
+
+                <!-- Navegação do modo comprador -->
+                <nav id="buyerNav" data-role="buyer" style="display:none" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
+                    <button onclick="switchBuyerTab('comprar')" id="tab-b-comprar" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
+                        <i class="fa-solid fa-ticket"></i>
+                        <span>Comprar Números</span>
+                    </button>
+                    <button onclick="switchBuyerTab('meus')" id="tab-b-meus" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Meus Números (<span id="navMyCount">0</span>)</span>
+                    </button>
+                </nav>
+
+                <!-- Usuário logado -->
+                <div id="userBar" style="display:none" class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-xl pl-3 pr-1.5 py-1.5 self-start md:self-auto">
+                    <i class="fa-regular fa-user text-slate-400 text-xs"></i>
+                    <div class="leading-tight min-w-0">
+                        <div id="userRoleBadge" class="text-[10px] font-bold uppercase tracking-wider text-thai-gold">Comprador</div>
+                        <div id="userEmailLabel" class="text-xs text-slate-200 truncate max-w-[170px] sm:max-w-[220px]"></div>
+                    </div>
+                    <button type="button" onclick="logout()" class="ml-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair
+                    </button>
+                </div>
+                </div>
             </div>
         </div>
     </header>
@@ -128,7 +214,7 @@
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
                 <div>
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Painel de Arrecadação</h2>
+                    <h2 id="kpiHeading" class="text-sm font-bold uppercase tracking-wider text-slate-400">Painel de Arrecadação</h2>
                     <p id="bannerPrizeDesc" class="text-slate-700 font-medium text-sm sm:text-base mt-0.5">
                         <i class="fa-solid fa-gift text-thai-red mr-1.5"></i> Prêmio: Kit Oficial Muay Thai + Luvas de Couro
                     </p>
@@ -143,6 +229,7 @@
                 </div>
             </div>
 
+            <div id="adminKpis" data-role="admin">
             <!-- 4 KPI Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
@@ -197,6 +284,7 @@
                     <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Reservado (Pendente)</span>
                     <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> Disponível</span>
                 </div>
+            </div>
             </div>
         </section>
 
@@ -288,7 +376,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div data-role="admin" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Situação do Pagamento</label>
                             <select id="buyStatus"
@@ -298,10 +386,16 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observação (Opcional)</label>
-                            <input type="text" id="buyNotes" placeholder="Ex: Indicação do treinador, turma noite..."
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail do Comprador (Opcional)</label>
+                            <input type="email" id="buyEmail" placeholder="Para ele ver os números ao entrar"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observação (Opcional)</label>
+                        <input type="text" id="buyNotes" placeholder="Ex: Indicação do treinador, turma noite..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
                     </div>
 
                     <button type="submit" id="btnConfirmRandomPurchase" class="w-full py-4 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-lg font-bold tracking-wider uppercase shadow-lg shadow-red-900/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2.5">
@@ -338,13 +432,13 @@
                         </li>
                         <li class="flex items-start gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                            <span>Na tela seguinte, você recebe a lista completa dos seus números e o botão direto para enviar o comprovante/PIX no <strong>WhatsApp</strong>.</span>
+                            <span>Na tela seguinte, você recebe a lista completa dos seus números e as instruções para pagamento via <strong>PIX</strong>.</span>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Recent Orders Mini-Feed -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div data-role="admin" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-thai-gold"></i> Últimas Participações
@@ -357,7 +451,7 @@
                 </div>
 
                 <!-- Buyer Share Link & Free Hosting Helper -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                <div data-role="admin" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                             <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Publicação Gratuita & Link do Comprador
@@ -400,12 +494,43 @@
             </div>
         </div>
 
+        <!-- ==================== MODO COMPRADOR: MEUS NÚMEROS ==================== -->
+        <div id="view-meus" class="hidden space-y-5">
+            <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="text-[11px] sm:text-xs font-bold uppercase text-thai-blue">Total de cotas</div>
+                    <div id="myTotalCount" class="font-display text-2xl sm:text-3xl font-bold text-thai-navy">0</div>
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="text-[11px] sm:text-xs font-bold uppercase text-emerald-700">Pagas</div>
+                    <div id="myPaidCount" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0</div>
+                </div>
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 sm:p-4">
+                    <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-700">Aguardando PIX</div>
+                    <div id="myReservedCount" class="font-display text-2xl sm:text-3xl font-bold text-amber-800">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-thai-navy">Meus Números</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Todas as cotas compradas com o e-mail <strong id="myEmailInline"></strong></p>
+                    </div>
+                    <button type="button" onclick="switchBuyerTab('comprar')" class="px-4 py-2.5 rounded-xl bg-thai-red hover:bg-red-700 text-white font-bold text-xs shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-ticket"></i> Comprar novos números
+                    </button>
+                </div>
+                <div id="myOrdersList" class="space-y-3"></div>
+            </div>
+        </div>
+
         <!-- ==================== TAB 2: PEDIDOS / COMPRADORES ==================== -->
         <div id="view-pedidos" class="hidden space-y-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
                 <div class="relative flex-1 max-w-md">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="ordersSearchInput" oninput="renderOrdersList()" placeholder="Buscar por nome, telefone ou número da cota..."
+                    <input type="text" id="ordersSearchInput" oninput="renderOrdersList()" placeholder="Buscar por nome, e-mail, telefone ou número da cota..."
                         class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue">
                 </div>
 
@@ -638,6 +763,14 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Acesso do Organizador</h3>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail do Organizador</label>
+                            <input type="email" id="cfgAdminEmail" required placeholder="organizador@exemplo.com"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            <span class="text-[11px] text-slate-400 block mt-1">Quem entra com este e-mail vê o painel completo. Todos os outros e-mails entram como compradores.</span>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
                             <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Dados PIX para Mensagens WhatsApp</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
@@ -749,7 +882,7 @@
                     <div id="receiptModalNumbersGrid" class="max-h-36 overflow-y-auto p-3 bg-slate-900 rounded-xl flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                <div id="receiptWhatsappBox" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                             <i class="fa-brands fa-whatsapp text-base text-emerald-600"></i> Mensagem Pronta para Enviar
@@ -765,6 +898,10 @@
                     </div>
                     <textarea id="receiptWhatsappText" rows="5" readonly
                         class="w-full text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-700 focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div id="receiptPixBox" style="display:none" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+                    <div id="receiptPixContent"></div>
                 </div>
 
                 <div class="flex justify-end pt-1">
@@ -828,6 +965,7 @@
 
     <script>
         const STORAGE_KEY = 'thai_muaythai_raffle_10k_v2';
+        const SESSION_KEY = 'thai_muaythai_raffle_session_v1';
 
         const defaultState = {
             config: {
@@ -839,6 +977,7 @@
                 goalAmount: 50000.00,
                 pixKey: '',
                 pixReceiver: '',
+                adminEmail: '',
                 combos: [
                     { qty: 10, price: 40.00 },
                     { qty: 25, price: 90.00 }
@@ -855,18 +994,42 @@
         let currentThousandPage = 0;
         let activeReceiptOrder = null;
         let isDrawing = false;
+        let currentUser = null; // { email, role: "admin" | "buyer" }
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    return {
+                    const state = {
                         config: { ...defaultState.config, ...(parsed.config || {}) },
                         tickets: parsed.tickets || {},
-                        orders: parsed.orders || [],
-                        drawHistory: parsed.drawHistory || []
+                        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+                        drawHistory: Array.isArray(parsed.drawHistory) ? parsed.drawHistory : []
                     };
+                    // Garante integridade dos números já comprados e confirmados (tickets <-> orders)
+                    state.orders.forEach(order => {
+                        if (!order || !Array.isArray(order.numbers)) return;
+                        order.numbers.forEach(num => {
+                            const existing = state.tickets[num];
+                            if (!existing) {
+                                state.tickets[num] = {
+                                    orderId: order.id,
+                                    status: order.status || 'reserved',
+                                    name: order.name || '',
+                                    phone: order.phone || '',
+                                    email: order.email || ''
+                                };
+                            } else {
+                                // Preserva o status confirmado ('paid') caso já esteja pago no bilhete ou no pedido
+                                const resolvedStatus = (existing.status === 'paid' || order.status === 'paid') ? 'paid' : (existing.status || order.status || 'reserved');
+                                existing.status = resolvedStatus;
+                                order.status = resolvedStatus;
+                                if (!existing.email && order.email) existing.email = order.email;
+                            }
+                        });
+                    });
+                    return state;
                 }
             } catch (e) {
                 console.error('Erro ao carregar dados do localStorage:', e);
@@ -1001,11 +1164,24 @@
 
         function processRandomPurchase(e) {
             e.preventDefault();
+            if (!currentUser) {
+                showToast('Faça login para comprar.', 'error');
+                return;
+            }
             const qty = getPurchaseQty();
             const name = document.getElementById('buyName').value.trim();
             const phone = document.getElementById('buyPhone').value.trim();
-            const status = document.getElementById('buyStatus').value;
+            // Comprador sempre cria reserva; só o organizador pode lançar como já pago
+            const status = isAdmin() ? document.getElementById('buyStatus').value : 'reserved';
             const notes = document.getElementById('buyNotes').value.trim();
+            const email = isAdmin()
+                ? normalizeEmail(document.getElementById('buyEmail').value)
+                : currentUser.email;
+
+            if (email && !isValidEmail(email)) {
+                showToast('O e-mail do comprador não parece válido.', 'error');
+                return;
+            }
 
             if (!name || !phone) {
                 showToast('Preencha o nome e o WhatsApp do participante.', 'error');
@@ -1037,6 +1213,7 @@
                 id: orderId,
                 name,
                 phone,
+                email,
                 notes,
                 status,
                 numbers: assignedNumbers,
@@ -1049,7 +1226,8 @@
                     orderId,
                     status,
                     name,
-                    phone
+                    phone,
+                    email
                 };
             });
 
@@ -1059,6 +1237,8 @@
             document.getElementById('buyName').value = '';
             document.getElementById('buyPhone').value = '';
             document.getElementById('buyNotes').value = '';
+            const buyEmailEl = document.getElementById('buyEmail');
+            if (buyEmailEl) buyEmailEl.value = '';
 
             renderAll();
             openOrderReceiptModal(newOrder);
@@ -1101,9 +1281,64 @@
 
             document.getElementById('receiptWhatsappText').value = buildOrderWhatsappMessage(order);
 
+            // Organizador vê a mensagem de WhatsApp; comprador vê as instruções de PIX
+            const admin = isAdmin();
+            document.getElementById('receiptWhatsappBox').style.display = admin ? '' : 'none';
+            document.getElementById('receiptPixBox').style.display = admin ? 'none' : '';
+            if (!admin) renderReceiptPix(order);
+
             const modal = document.getElementById('orderReceiptModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function renderReceiptPix(order) {
+            const box = document.getElementById('receiptPixContent');
+            const key = appState.config.pixKey;
+            const receiver = appState.config.pixReceiver;
+
+            if (order.status === 'paid') {
+                box.innerHTML = `
+                    <div class="flex items-start gap-2.5 text-emerald-800">
+                        <i class="fa-solid fa-circle-check text-lg mt-0.5"></i>
+                        <div>
+                            <div class="text-sm font-bold">Pagamento confirmado!</div>
+                            <p class="text-xs mt-0.5">Seus números já estão valendo para o sorteio. Boa sorte! 🥊</p>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            if (!key) {
+                box.innerHTML = `
+                    <div class="flex items-start gap-2.5 text-amber-800">
+                        <i class="fa-solid fa-clock text-lg mt-0.5"></i>
+                        <div>
+                            <div class="text-sm font-bold">Reserva registrada!</div>
+                            <p class="text-xs mt-0.5">O organizador ainda não informou a chave PIX. Entre em contato com ele para combinar o pagamento de ${formatCurrency(order.totalAmount)}.</p>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="text-sm font-bold text-emerald-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-qrcode"></i> Pague ${formatCurrency(order.totalAmount)} via PIX
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <code class="flex-1 min-w-0 truncate px-3 py-2 bg-white border border-emerald-200 rounded-lg text-xs text-slate-700">${escapeHTML(key)}</code>
+                        <button type="button" onclick="copyPixKey()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1 shrink-0">
+                            <i class="fa-regular fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                    ${receiver ? `<p class="text-xs text-slate-600">Recebedor: <strong>${escapeHTML(receiver)}</strong></p>` : ''}
+                    <p class="text-[11px] text-slate-500">Depois de pagar, envie o comprovante ao organizador. Suas cotas ficam reservadas até a confirmação.</p>
+                </div>`;
+        }
+
+        function copyPixKey() {
+            copyTextFallback(appState.config.pixKey || '', 'Chave PIX copiada!');
         }
 
         function closeOrderReceiptModal() {
@@ -1180,7 +1415,8 @@
                 const matchName = order.name.toLowerCase().includes(query);
                 const matchPhone = (order.phone || '').toLowerCase().includes(query);
                 const matchNum = order.numbers.some(n => formatTicketNumber(n).includes(query) || String(n) === query);
-                return matchName || matchPhone || matchNum;
+                const matchEmail = (order.email || '').toLowerCase().includes(query);
+                return matchName || matchPhone || matchNum || matchEmail;
             });
 
             if (filtered.length === 0) {
@@ -1213,6 +1449,7 @@
                                 ${statusBadge}
                                 <span class="font-bold text-base text-slate-800">${escapeHTML(order.name)}</span>
                                 <span class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(order.phone)}</span>
+                                ${order.email ? `<span class="text-xs text-slate-500"><i class="fa-regular fa-envelope text-thai-blue"></i> ${escapeHTML(order.email)}</span>` : ''}
                                 <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${order.numbers.length} cota(s) • ${formatCurrency(order.totalAmount)}</span>
                             </div>
                             <div class="flex flex-wrap gap-1 pt-0.5">
@@ -1345,14 +1582,21 @@
                 renderHeaderAndKPIs();
                 renderPromoCombos();
                 updatePurchaseSummary();
-                renderRecentOrdersFeed();
-                renderBuyerShareBox();
-                renderOrdersList();
-                renderThousandTabs();
-                renderGrid();
-                populateSettingsForm();
-                updateEligibleCount();
-                renderWinnersHistory();
+                renderLoginInfo();
+                if (isAdmin()) {
+                    renderRecentOrdersFeed();
+                    renderBuyerShareBox();
+                    renderOrdersList();
+                    renderThousandTabs();
+                    renderGrid();
+                    populateSettingsForm();
+                    updateEligibleCount();
+                    renderWinnersHistory();
+                } else {
+                    // Comprador só recebe os dados dele: nada de lista geral de pedidos/compradores
+                    renderMyOrders();
+                    prefillBuyerForm();
+                }
             } catch (err) {
                 console.error('Erro ao renderizar interface:', err);
             }
@@ -1781,6 +2025,7 @@
             document.getElementById('cfgGoal').value = c.goalAmount;
             document.getElementById('cfgPixKey').value = c.pixKey || '';
             document.getElementById('cfgPixReceiver').value = c.pixReceiver || '';
+            document.getElementById('cfgAdminEmail').value = c.adminEmail || '';
 
             const c1 = (c.combos && c.combos[0]) || { qty: 0, price: 0 };
             const c2 = (c.combos && c.combos[1]) || { qty: 0, price: 0 };
@@ -1839,6 +2084,11 @@
 
         function saveSettings(e) {
             e.preventDefault();
+            const newAdminEmail = normalizeEmail(document.getElementById('cfgAdminEmail').value);
+            if (!isValidEmail(newAdminEmail)) {
+                showToast('Informe um e-mail válido para o organizador.', 'error');
+                return;
+            }
             const newTotal = getSelectedTotalNumbers();
             const newPrice = parseFloat(document.getElementById('cfgPrice').value) || 5;
             const newGoal = parseFloat(document.getElementById('cfgGoal').value) || (newTotal * newPrice);
@@ -1861,6 +2111,7 @@
                 goalAmount: newGoal,
                 pixKey: document.getElementById('cfgPixKey').value.trim(),
                 pixReceiver: document.getElementById('cfgPixReceiver').value.trim(),
+                adminEmail: newAdminEmail,
                 combos
             };
 
@@ -1882,7 +2133,7 @@
         }
 
         function exportCSV() {
-            const rows = [['Pedido', 'Cota', 'Status', 'Comprador', 'Telefone']];
+            const rows = [['Pedido', 'Cota', 'Status', 'Comprador', 'E-mail', 'Telefone']];
             for (let i = 0; i < appState.config.totalNumbers; i++) {
                 const t = appState.tickets[i];
                 if (!t) continue;
@@ -1892,6 +2143,7 @@
                     formatTicketNumber(i),
                     statusPt,
                     `"${(t.name || '').replace(/"/g, '""')}"`,
+                    `"${(t.email || '').replace(/"/g, '""')}"`,
                     `"${(t.phone || '').replace(/"/g, '""')}"`
                 ]);
             }
@@ -1917,7 +2169,11 @@
                         throw new Error('Formato inválido');
                     }
                     appState = {
-                        config: { ...defaultState.config, ...imported.config },
+                        config: {
+                            ...defaultState.config,
+                            ...imported.config,
+                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || ''
+                        },
                         tickets: imported.tickets,
                         orders: imported.orders || [],
                         drawHistory: imported.drawHistory || []
@@ -1957,6 +2213,12 @@
         }
 
         function switchTab(tabName) {
+            // Modo comprador: só existem "Comprar" e "Meus Números"
+            if (!isAdmin()) {
+                switchBuyerTab(tabName === 'meus' ? 'meus' : 'comprar');
+                return;
+            }
+            document.getElementById('view-meus').classList.add('hidden');
             ['comprar', 'pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
@@ -2016,13 +2278,260 @@
                 .replace(/'/g, '&#039;');
         }
 
+        // ==================== LOGIN POR E-MAIL / MODO COMPRADOR ====================
+        function normalizeEmail(v) {
+            return String(v || '').trim().toLowerCase();
+        }
+
+        function isValidEmail(v) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+        }
+
+        function isAdmin() {
+            return !!currentUser && currentUser.role === 'admin';
+        }
+
+        function resolveRole(email) {
+            const adminEmail = normalizeEmail(appState.config.adminEmail);
+            return adminEmail && adminEmail === email ? 'admin' : 'buyer';
+        }
+
+        function loadSession() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const email = normalizeEmail(parsed && parsed.email);
+                if (isValidEmail(email)) return { email, role: resolveRole(email) };
+            } catch (e) {}
+            return null;
+        }
+
+        function saveSession() {
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({ email: currentUser.email }));
+            } catch (e) {}
+        }
+
+        function clearSession() {
+            try {
+                localStorage.removeItem(SESSION_KEY);
+            } catch (e) {}
+        }
+
+        function showLoginError(msg) {
+            const el = document.getElementById('loginError');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function clearLoginError() {
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function renderLoginInfo() {
+            const c = appState.config;
+            document.getElementById('loginTitle').textContent = c.title;
+            document.getElementById('loginMeta').textContent =
+                `Cota ${formatCurrency(c.unitPrice)} • Sorteio: ${formatDateBR(c.drawDate)}`;
+            document.getElementById('loginAdminBox').classList.toggle('hidden', !!normalizeEmail(c.adminEmail));
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = normalizeEmail(document.getElementById('loginEmail').value);
+            if (!isValidEmail(email)) {
+                showLoginError('Digite um e-mail válido, por exemplo nome@exemplo.com.');
+                return;
+            }
+            startSession(email);
+        }
+
+        // Primeiro acesso: enquanto não existe organizador, o e-mail digitado vira o administrador
+        function handleAdminSetup() {
+            const email = normalizeEmail(document.getElementById('loginEmail').value);
+            if (!isValidEmail(email)) {
+                showLoginError('Digite o e-mail do organizador no campo acima e clique novamente.');
+                return;
+            }
+            if (normalizeEmail(appState.config.adminEmail)) {
+                showLoginError('Já existe um organizador cadastrado. Entre com o e-mail dele.');
+                return;
+            }
+            appState.config.adminEmail = email;
+            saveState();
+            startSession(email);
+            showToast('Você é o organizador desta rifa. O e-mail pode ser alterado em Config.', 'success');
+        }
+
+        function startSession(email) {
+            currentUser = { email, role: resolveRole(email) };
+            saveSession();
+            enterApp();
+        }
+
+        function enterApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.body.classList.remove('auth-locked');
+            applyRole();
+            renderAll();
+            if (isAdmin()) {
+                switchTab('comprar');
+            } else {
+                switchBuyerTab(getMyOrders().length > 0 ? 'meus' : 'comprar');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function applyRole() {
+            const admin = isAdmin();
+            document.querySelectorAll('[data-role="admin"]').forEach(el => {
+                el.style.display = admin ? '' : 'none';
+            });
+            document.querySelectorAll('[data-role="buyer"]').forEach(el => {
+                el.style.display = admin ? 'none' : '';
+            });
+
+            document.getElementById('userBar').style.display = currentUser ? '' : 'none';
+            document.getElementById('userRoleBadge').textContent = admin ? 'Organizador' : 'Comprador';
+            const emailLabel = document.getElementById('userEmailLabel');
+            emailLabel.textContent = currentUser ? currentUser.email : '';
+            emailLabel.title = currentUser ? currentUser.email : '';
+            document.getElementById('kpiHeading').textContent = admin ? 'Painel de Arrecadação' : 'Sobre a Rifa';
+
+            if (!admin) {
+                // Remove do DOM os dados gerais dos outros compradores
+                ['ordersListContainer', 'numbersGrid', 'recentOrdersFeed', 'winnersHistoryList', 'thousandTabsContainer']
+                    .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+            }
+        }
+
+        function logout() {
+            closeOrderReceiptModal();
+            closeAuditModal();
+            closeResetConfirmModal();
+            currentUser = null;
+            clearSession();
+            ['buyName', 'buyPhone', 'buyNotes', 'buyEmail', 'loginEmail', 'ordersSearchInput', 'searchInput']
+                .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            applyRole();
+            renderLoginInfo();
+            clearLoginError();
+            document.body.classList.add('auth-locked');
+            document.getElementById('loginScreen').style.display = '';
+            window.scrollTo(0, 0);
+        }
+
+        function getMyOrders() {
+            if (!currentUser) return [];
+            return appState.orders.filter(o => normalizeEmail(o.email) === currentUser.email);
+        }
+
+        function prefillBuyerForm() {
+            if (!currentUser || isAdmin()) return;
+            const last = getMyOrders()[0];
+            if (!last) return;
+            const nameEl = document.getElementById('buyName');
+            const phoneEl = document.getElementById('buyPhone');
+            if (!nameEl.value) nameEl.value = last.name || '';
+            if (!phoneEl.value) phoneEl.value = last.phone || '';
+        }
+
+        function switchBuyerTab(name) {
+            ['pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+            });
+            document.getElementById('view-comprar').classList.toggle('hidden', name !== 'comprar');
+            document.getElementById('view-meus').classList.toggle('hidden', name !== 'meus');
+
+            const active = ['bg-thai-red', 'text-white', 'shadow'];
+            const inactive = ['text-slate-300', 'hover:text-white'];
+            [['comprar', 'tab-b-comprar'], ['meus', 'tab-b-meus']].forEach(([tab, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (tab === name) {
+                    btn.classList.add(...active);
+                    btn.classList.remove(...inactive);
+                } else {
+                    btn.classList.remove(...active);
+                    btn.classList.add(...inactive);
+                }
+            });
+
+            if (name === 'meus') renderMyOrders();
+        }
+
+        function renderMyOrders() {
+            const orders = getMyOrders();
+            const totalCotas = orders.reduce((sum, o) => sum + o.numbers.length, 0);
+            const paidCotas = orders.filter(o => o.status === 'paid').reduce((sum, o) => sum + o.numbers.length, 0);
+            const reservedCotas = totalCotas - paidCotas;
+
+            document.getElementById('navMyCount').textContent = totalCotas;
+            document.getElementById('myTotalCount').textContent = totalCotas;
+            document.getElementById('myPaidCount').textContent = paidCotas;
+            document.getElementById('myReservedCount').textContent = reservedCotas;
+            document.getElementById('myEmailInline').textContent = currentUser ? currentUser.email : '';
+
+            const list = document.getElementById('myOrdersList');
+            if (orders.length === 0) {
+                list.innerHTML = `
+                    <div class="py-12 text-center text-slate-400 space-y-3">
+                        <i class="fa-solid fa-ticket text-4xl opacity-40"></i>
+                        <p class="font-medium text-sm">Você ainda não comprou nenhum número.</p>
+                        <button type="button" onclick="switchBuyerTab('comprar')" class="px-4 py-2.5 rounded-xl bg-thai-red hover:bg-red-700 text-white font-bold text-xs shadow transition">
+                            Comprar meus primeiros números
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = orders.map(o => {
+                const isPaid = o.status === 'paid';
+                const badge = isPaid
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🔵 Pago</span>'
+                    : '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🟡 Aguardando PIX</span>';
+                const chipClass = isPaid
+                    ? 'bg-thai-blue text-thai-gold border-blue-700'
+                    : 'bg-amber-50 text-amber-900 border-amber-300';
+                const chips = o.numbers.map(n =>
+                    `<span class="px-2.5 py-1 rounded-lg border font-display font-bold text-sm tracking-wider ${chipClass}">${formatTicketNumber(n)}</span>`
+                ).join('');
+                const when = new Date(o.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+                const actionLabel = isPaid ? 'Ver comprovante' : 'Ver como pagar';
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${badge}
+                                <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${o.numbers.length} cota(s) • ${formatCurrency(o.totalAmount)}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(o.id)} • ${when}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">${chips}</div>
+                        <button type="button" onclick="viewOrderReceiptById('${o.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid ${isPaid ? 'fa-receipt' : 'fa-qrcode'} text-thai-blue"></i> ${actionLabel}
+                        </button>
+                    </div>`;
+            }).join('');
+        }
+
         function bootPlatform() {
+            if (window.__raffleBooted) return;
+            window.__raffleBooted = true;
             try {
                 if (!appState || !appState.config) {
                     appState = JSON.parse(JSON.stringify(defaultState));
                 }
-                renderAll();
-                switchTab('comprar');
+                renderLoginInfo();
+                const session = loadSession();
+                if (session) {
+                    currentUser = session;
+                    enterApp();
+                } else {
+                    document.body.classList.add('auth-locked');
+                    document.getElementById('loginScreen').style.display = '';
+                }
             } catch (e) {
                 console.error('Erro na inicialização:', e);
             }
