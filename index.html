@@ -4,15 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rumo ao Mundial na Tailândia - Gestão e Sorteio de Rifa</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter & Oswald (for punchy combat sports headings) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti for Celebration -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-    <!-- Tone.js for Procedural Sound Effects -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <script>
@@ -25,11 +20,11 @@
                     },
                     colors: {
                         thai: {
-                            navy: '#0F172A',     // Deep Navy (Thai Flag Blue)
-                            blue: '#1E3A8A',     // Royal Thai Blue
-                            red: '#DC2626',      // Vibrant Muay Thai Red
+                            navy: '#0F172A',
+                            blue: '#1E3A8A',
+                            red: '#DC2626',
                             redDark: '#991B1B',
-                            gold: '#F59E0B',     // Championship Gold
+                            gold: '#F59E0B',
                             goldLight: '#FEF3C7',
                             surface: '#F8FAFC'
                         }
@@ -39,20 +34,10 @@
         }
     </script>
     <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .thai-stripe {
             background: linear-gradient(90deg, #DC2626 0%, #DC2626 16%, #FFFFFF 16%, #FFFFFF 32%, #1E3A8A 32%, #1E3A8A 68%, #FFFFFF 68%, #FFFFFF 84%, #DC2626 84%, #DC2626 100%);
         }
@@ -60,10 +45,7 @@
             0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
             50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
         }
-        .animate-gold-pulse {
-            animation: pulseGold 2s infinite;
-        }
-        /* Enquanto ninguém está logado, só a tela de login aparece */
+        .animate-gold-pulse { animation: pulseGold 2s infinite; }
         body.auth-locked > header,
         body.auth-locked > main,
         body.auth-locked > footer {
@@ -73,10 +55,9 @@
 </head>
 <body class="auth-locked bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
-    <!-- Top Thai Flag Accent Stripe -->
     <div class="h-2 w-full thai-stripe"></div>
 
-    <!-- ==================== TELA DE LOGIN (E-MAIL) ==================== -->
+    <!-- ==================== TELA DE ACESSO (COMPRADOR ANÔNIMO / ADMIN AUTH) ==================== -->
     <section id="loginScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-thai-navy via-slate-900 to-thai-blue">
         <div class="w-full max-w-md">
             <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -94,47 +75,62 @@
                         </h1>
                         <p id="loginMeta" class="text-xs font-semibold text-slate-500"></p>
                         <p class="text-sm text-slate-500">
-                            Entre com seu e-mail para comprar números e acompanhar os que você já tem.
+                            Entre como participante para reservar cotas e ver os números da sua sessão.
                         </p>
                     </div>
 
-                    <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-                        <div>
-                            <label for="loginEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Seu e-mail</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="email" id="loginEmail" required autocomplete="email" inputmode="email"
-                                    placeholder="voce@exemplo.com" oninput="clearLoginError()"
-                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
-                            </div>
-                            <p id="loginError" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+                    <!-- Acesso rápido do comprador (login anônimo) -->
+                    <div class="space-y-3">
+                        <button type="button" id="btnBuyerAnonLogin" onclick="handleBuyerAnonymousLogin()"
+                            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-lg font-bold tracking-wider uppercase shadow-lg shadow-red-900/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>Entrar como Comprador</span>
+                        </button>
+                        <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+                            Sem senha. Seu navegador recebe um acesso seguro para registrar e consultar seus pedidos.
+                        </p>
+                    </div>
+
+                    <!-- Acesso do organizador (Firebase Auth real) -->
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <i class="fa-solid fa-user-shield mr-1"></i> Acesso do Organizador
+                            </span>
                         </div>
-                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-thai-red to-red-600 hover:from-red-500 hover:to-thai-red text-white font-display text-lg font-bold tracking-wider uppercase shadow-lg shadow-red-900/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2.5">
-                            <i class="fa-solid fa-right-to-bracket"></i>
-                            <span>Entrar</span>
-                        </button>
-                    </form>
 
-                    <p class="text-[11px] text-slate-400 text-center leading-relaxed">
-                        Não precisa de senha. Seu e-mail identifica as suas compras neste dispositivo.
-                    </p>
-
-                    <div id="loginAdminBox" class="hidden border-t border-slate-100 pt-4 text-center space-y-1.5">
-                        <p class="text-[11px] text-slate-500">Ainda não há organizador cadastrado nesta rifa.</p>
-                        <button type="button" onclick="handleAdminSetup()" class="text-xs font-bold text-thai-blue hover:underline">
-                            <i class="fa-solid fa-user-shield mr-1"></i>Sou o organizador: usar este e-mail como administrador
+                        <button type="button" onclick="handleAdminGoogleLogin()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-google text-thai-gold"></i>
+                            <span>Entrar com Google (Organizador)</span>
                         </button>
+
+                        <form id="adminEmailLoginForm" onsubmit="handleAdminEmailPasswordLogin(event)" class="space-y-2.5">
+                            <input type="email" id="adminAuthEmail" required autocomplete="email"
+                                placeholder="E-mail do organizador"
+                                oninput="clearLoginError()"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            <input type="password" id="adminAuthPassword" required autocomplete="current-password"
+                                placeholder="Senha do organizador"
+                                oninput="clearLoginError()"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-thai-blue hover:bg-blue-800 text-white text-xs font-bold transition">
+                                Entrar com E-mail e Senha
+                            </button>
+                        </form>
+
+                        <p id="loginError" class="hidden text-center text-xs font-semibold text-rose-600"></p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Header / Hero Banner -->
+    <!-- Header -->
     <header class="bg-thai-navy text-white shadow-lg sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <!-- Brand & Campaign Title -->
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-thai-red to-thai-redDark flex items-center justify-center shadow-md border border-white/10 shrink-0">
                         <i class="fa-solid fa-hand-fist text-2xl text-thai-gold"></i>
@@ -154,54 +150,51 @@
                     </div>
                 </div>
 
-                <!-- Navigation Tabs -->
                 <div class="flex flex-col md:flex-row md:items-center gap-3 w-full md:w-auto">
-                <nav id="adminNav" data-role="admin" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
-                    <button onclick="switchTab('comprar')" id="tab-comprar" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Comprar Cotas</span>
-                    </button>
-                    <button onclick="switchTab('pedidos')" id="tab-pedidos" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-                        <i class="fa-solid fa-users"></i>
-                        <span>Pedidos (<span id="navOrdersCount">0</span>)</span>
-                    </button>
-                    <button onclick="switchTab('mapa')" id="tab-mapa" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-                        <i class="fa-solid fa-table-cells"></i>
-                        <span>Mapa (0000-9999)</span>
-                    </button>
-                    <button onclick="switchTab('sorteio')" id="tab-sorteio" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-                        <i class="fa-solid fa-trophy text-thai-gold"></i>
-                        <span>Sorteio</span>
-                    </button>
-                    <button onclick="switchTab('config')" id="tab-config" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-                        <i class="fa-solid fa-gear"></i>
-                        <span>Config</span>
-                    </button>
-                </nav>
+                    <nav id="adminNav" data-role="admin" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
+                        <button onclick="switchTab('comprar')" id="tab-comprar" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>Comprar Cotas</span>
+                        </button>
+                        <button onclick="switchTab('pedidos')" id="tab-pedidos" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Pedidos (<span id="navOrdersCount">0</span>)</span>
+                        </button>
+                        <button onclick="switchTab('mapa')" id="tab-mapa" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span>Mapa (0000-9999)</span>
+                        </button>
+                        <button onclick="switchTab('sorteio')" id="tab-sorteio" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                            <i class="fa-solid fa-trophy text-thai-gold"></i>
+                            <span>Sorteio</span>
+                        </button>
+                        <button onclick="switchTab('config')" id="tab-config" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Config</span>
+                        </button>
+                    </nav>
 
-                <!-- Navegação do modo comprador -->
-                <nav id="buyerNav" data-role="buyer" style="display:none" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
-                    <button onclick="switchBuyerTab('comprar')" id="tab-b-comprar" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Comprar Números</span>
-                    </button>
-                    <button onclick="switchBuyerTab('meus')" id="tab-b-meus" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
-                        <i class="fa-solid fa-list-check"></i>
-                        <span>Meus Números (<span id="navMyCount">0</span>)</span>
-                    </button>
-                </nav>
+                    <nav id="buyerNav" data-role="buyer" style="display:none" class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto w-full md:w-auto overflow-x-auto">
+                        <button onclick="switchBuyerTab('comprar')" id="tab-b-comprar" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-thai-red text-white shadow whitespace-nowrap">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>Comprar Números</span>
+                        </button>
+                        <button onclick="switchBuyerTab('meus')" id="tab-b-meus" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Meus Números (<span id="navMyCount">0</span>)</span>
+                        </button>
+                    </nav>
 
-                <!-- Usuário logado -->
-                <div id="userBar" style="display:none" class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-xl pl-3 pr-1.5 py-1.5 self-start md:self-auto">
-                    <i class="fa-regular fa-user text-slate-400 text-xs"></i>
-                    <div class="leading-tight min-w-0">
-                        <div id="userRoleBadge" class="text-[10px] font-bold uppercase tracking-wider text-thai-gold">Comprador</div>
-                        <div id="userEmailLabel" class="text-xs text-slate-200 truncate max-w-[170px] sm:max-w-[220px]"></div>
+                    <div id="userBar" style="display:none" class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-xl pl-3 pr-1.5 py-1.5 self-start md:self-auto">
+                        <i class="fa-regular fa-user text-slate-400 text-xs"></i>
+                        <div class="leading-tight min-w-0">
+                            <div id="userRoleBadge" class="text-[10px] font-bold uppercase tracking-wider text-thai-gold">Comprador</div>
+                            <div id="userEmailLabel" class="text-xs text-slate-200 truncate max-w-[170px] sm:max-w-[220px]"></div>
+                        </div>
+                        <button type="button" onclick="logout()" class="ml-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i> Sair
+                        </button>
                     </div>
-                    <button type="button" onclick="logout()" class="ml-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-right-from-bracket"></i> Sair
-                    </button>
-                </div>
                 </div>
             </div>
         </div>
@@ -210,7 +203,6 @@
     <!-- Main Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Financial Goal & KPI Dashboard (Always Visible) -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
                 <div>
@@ -230,65 +222,63 @@
             </div>
 
             <div id="adminKpis" data-role="admin">
-            <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
-                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between text-emerald-700 mb-1">
-                        <span class="text-xs font-bold uppercase">Arrecadado (Pagos)</span>
-                        <i class="fa-solid fa-circle-check"></i>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between text-emerald-700 mb-1">
+                            <span class="text-xs font-bold uppercase">Arrecadado (Pagos)</span>
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div id="kpiPaidAmount" class="text-xl sm:text-2xl font-bold text-emerald-800">R$ 0,00</div>
+                        <div id="kpiPaidCount" class="text-xs text-emerald-600 mt-0.5">0 cotas pagas</div>
                     </div>
-                    <div id="kpiPaidAmount" class="text-xl sm:text-2xl font-bold text-emerald-800">R$ 0,00</div>
-                    <div id="kpiPaidCount" class="text-xs text-emerald-600 mt-0.5">0 cotas pagas</div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between text-amber-700 mb-1">
+                            <span class="text-xs font-bold uppercase">Reservado (A Receber)</span>
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div id="kpiReservedAmount" class="text-xl sm:text-2xl font-bold text-amber-800">R$ 0,00</div>
+                        <div id="kpiReservedCount" class="text-xs text-amber-600 mt-0.5">0 cotas reservadas</div>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between text-rose-700 mb-1">
+                            <span class="text-xs font-bold uppercase">Falta para Meta</span>
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div id="kpiRemainingAmount" class="text-xl sm:text-2xl font-bold text-rose-800">R$ 50.000,00</div>
+                        <div id="kpiAvailableCount" class="text-xs text-rose-600 mt-0.5">10.000 disponíveis</div>
+                    </div>
+
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between text-thai-blue mb-1">
+                            <span class="text-xs font-bold uppercase">Meta da Viagem</span>
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                        <div id="kpiGoalAmount" class="text-xl sm:text-2xl font-bold text-thai-navy">R$ 50.000,00</div>
+                        <div id="kpiGoalPercent" class="text-xs text-thai-blue font-semibold mt-0.5">0% concluído</div>
+                    </div>
                 </div>
 
-                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between text-amber-700 mb-1">
-                        <span class="text-xs font-bold uppercase">Reservado (A Receber)</span>
-                        <i class="fa-solid fa-clock"></i>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                        <span>Progresso da Meta</span>
+                        <span id="progressSummaryText">0% Pago • 0% Reservado</span>
                     </div>
-                    <div id="kpiReservedAmount" class="text-xl sm:text-2xl font-bold text-amber-800">R$ 0,00</div>
-                    <div id="kpiReservedCount" class="text-xs text-amber-600 mt-0.5">0 cotas reservadas</div>
-                </div>
-
-                <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between text-rose-700 mb-1">
-                        <span class="text-xs font-bold uppercase">Falta para Meta</span>
-                        <i class="fa-solid fa-bullseye"></i>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden flex p-0.5 shadow-inner">
+                        <div id="barPaid" class="bg-emerald-500 h-full rounded-l-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="barReserved" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <div id="kpiRemainingAmount" class="text-xl sm:text-2xl font-bold text-rose-800">R$ 50.000,00</div>
-                    <div id="kpiAvailableCount" class="text-xs text-rose-600 mt-0.5">10.000 disponíveis</div>
-                </div>
-
-                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between text-thai-blue mb-1">
-                        <span class="text-xs font-bold uppercase">Meta da Viagem</span>
-                        <i class="fa-solid fa-plane-departure"></i>
+                    <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Pago Confirmado</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Reservado (Pendente)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> Disponível</span>
                     </div>
-                    <div id="kpiGoalAmount" class="text-xl sm:text-2xl font-bold text-thai-navy">R$ 50.000,00</div>
-                    <div id="kpiGoalPercent" class="text-xs text-thai-blue font-semibold mt-0.5">0% concluído</div>
                 </div>
-            </div>
-
-            <!-- Dual Progress Bar (Paid + Reserved) -->
-            <div>
-                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
-                    <span>Progresso da Meta</span>
-                    <span id="progressSummaryText">0% Pago • 0% Reservado</span>
-                </div>
-                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden flex p-0.5 shadow-inner">
-                    <div id="barPaid" class="bg-emerald-500 h-full rounded-l-full transition-all duration-500" style="width: 0%" title="Valor Pago"></div>
-                    <div id="barReserved" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%" title="Valor Reservado"></div>
-                </div>
-                <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Pago Confirmado</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Reservado (Pendente)</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> Disponível</span>
-                </div>
-            </div>
             </div>
         </section>
 
-        <!-- ==================== TAB 1: COMPRAR COTAS ==================== -->
+        <!-- TAB 1: COMPRAR COTAS -->
         <div id="view-comprar" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -298,12 +288,11 @@
                         </span>
                         <h2 class="font-display text-2xl font-bold text-thai-navy">Escolha a Quantidade de Cotas</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                            Selecione um pacote abaixo ou digite quantos números deseja. O sistema sorteia suas cotas automaticamente dentre as disponíveis!
+                            Selecione um pacote abaixo ou digite quantos números deseja. O sistema sorteia suas cotas com segurança no banco de dados!
                         </p>
                     </div>
                 </div>
 
-                <!-- Quick Package Buttons -->
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-500 mb-2.5">Pacotes Rápidos (Clique para adicionar)</label>
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
@@ -335,23 +324,16 @@
                     </div>
                 </div>
 
-                <!-- Custom Quantity Stepper & Live Price Summary -->
                 <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
-                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() - 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">
-                            -
-                        </button>
+                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() - 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">-</button>
                         <div class="w-28">
                             <label class="block text-[10px] font-bold uppercase text-center text-slate-400 mb-0.5">Quantidade</label>
                             <input type="number" id="purchaseQtyInput" value="5" min="1" max="10000" oninput="updatePurchaseSummary()"
                                 class="w-full text-center font-display text-2xl font-bold text-thai-navy bg-white border border-slate-300 rounded-xl py-1.5 focus:ring-2 focus:ring-thai-blue focus:outline-none">
                         </div>
-                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() + 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">
-                            +
-                        </button>
-                        <button type="button" onclick="setPurchaseQty(1)" class="text-xs text-slate-400 hover:text-thai-red underline ml-1">
-                            Resetar
-                        </button>
+                        <button type="button" onclick="setPurchaseQty(getPurchaseQty() + 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 shadow-xs transition">+</button>
+                        <button type="button" onclick="setPurchaseQty(1)" class="text-xs text-slate-400 hover:text-thai-red underline ml-1">Resetar</button>
                     </div>
 
                     <div class="text-center sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200 w-full sm:w-auto">
@@ -361,7 +343,6 @@
                     </div>
                 </div>
 
-                <!-- Buyer Form -->
                 <form id="randomPurchaseForm" onsubmit="processRandomPurchase(event)" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -386,8 +367,8 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail do Comprador (Opcional)</label>
-                            <input type="email" id="buyEmail" placeholder="Para ele ver os números ao entrar"
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail de Contato (Opcional)</label>
+                            <input type="email" id="buyEmail" placeholder="Opcional"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
                         </div>
                     </div>
@@ -405,9 +386,7 @@
                 </form>
             </div>
 
-            <!-- Right Column: Promo Combos + How it Works + Recent Orders + Free Hosting & Share -->
             <div class="lg:col-span-5 space-y-6">
-                <!-- Promo Combos Card -->
                 <div id="promoCombosCard" class="bg-gradient-to-br from-thai-navy to-thai-blue text-white rounded-2xl shadow-md p-5 border border-slate-700">
                     <div class="flex items-center gap-2 text-thai-gold text-xs font-bold uppercase tracking-wider mb-2">
                         <i class="fa-solid fa-fire"></i> Combos Promocionais Ativos
@@ -416,7 +395,6 @@
                     <div id="promoCombosList" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
-                <!-- Rules / Transparency Box -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
                     <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                         <i class="fa-solid fa-shield-halved text-thai-blue"></i> Como funciona a entrega dos números?
@@ -424,45 +402,36 @@
                     <ul class="space-y-2.5 text-xs text-slate-600">
                         <li class="flex items-start gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-blue-100 text-thai-blue font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                            <span>Você escolhe apenas a <strong>quantidade de cotas</strong> desejada (de 1 até quantas estiverem livres).</span>
+                            <span>Você escolhe a <strong>quantidade de cotas</strong> desejada.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-blue-100 text-thai-blue font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                            <span>O sistema embaralha todos os números disponíveis (de <strong id="infoRangeText">0000 a 9999</strong>) e atribui seus bilhetes instantaneamente sem repetição.</span>
+                            <span>O banco de dados reserva seus números (de <strong id="infoRangeText">0000 a 9999</strong>) sem risco de duplicidade.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                            <span>Na tela seguinte, você recebe a lista completa dos seus números e as instruções para pagamento via <strong>PIX</strong>.</span>
+                            <span>Você recebe seus bilhetes e os dados de <strong>PIX</strong> para pagamento.</span>
                         </li>
                     </ul>
                 </div>
 
-                <!-- Recent Orders Mini-Feed -->
                 <div data-role="admin" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-thai-gold"></i> Últimas Participações
                         </h3>
-                        <button onclick="switchTab('pedidos')" class="text-xs font-bold text-thai-blue hover:underline">
-                            Ver todos
-                        </button>
+                        <button onclick="switchTab('pedidos')" class="text-xs font-bold text-thai-blue hover:underline">Ver todos</button>
                     </div>
                     <div id="recentOrdersFeed" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Buyer Share Link & Free Hosting Helper -->
                 <div data-role="admin" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Publicação Gratuita & Link do Comprador
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Link do Comprador
                         </h3>
-                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                            Gratuito
-                        </span>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Online</span>
                     </div>
-                    <p class="text-xs text-slate-500">
-                        Para publicar gratuitamente e gerar um link real para os compradores, salve este código como <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">index.html</code> e envie no <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong> ou <strong>Vercel</strong>.
-                    </p>
                     <div class="flex items-center gap-2">
                         <input type="text" id="buyerShareLinkInput" readonly
                             class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 focus:outline-none">
@@ -477,24 +446,15 @@
                             <i class="fa-brands fa-whatsapp text-sm"></i> Copiar Texto de Divulgação
                         </button>
                         <button type="button" onclick="openBuyerPromoWhatsapp()"
-                            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
-                            title="Abrir no WhatsApp">
+                            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-[11px] font-semibold">
-                        <span class="text-slate-400">Hospedar grátis:</span>
-                        <button type="button" onclick="openExternalLinkSafely('https://app.netlify.com/drop')" class="text-thai-blue hover:underline">Netlify Drop</button>
-                        <span>•</span>
-                        <button type="button" onclick="openExternalLinkSafely('https://pages.github.com/')" class="text-thai-blue hover:underline">GitHub Pages</button>
-                        <span>•</span>
-                        <button type="button" onclick="openExternalLinkSafely('https://vercel.com/')" class="text-thai-blue hover:underline">Vercel</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== MODO COMPRADOR: MEUS NÚMEROS ==================== -->
+        <!-- MODO COMPRADOR: MEUS NÚMEROS -->
         <div id="view-meus" class="hidden space-y-5">
             <div class="grid grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 sm:p-4">
@@ -515,7 +475,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="font-display text-2xl font-bold text-thai-navy">Meus Números</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Todas as cotas compradas com o e-mail <strong id="myEmailInline"></strong></p>
+                        <p class="text-xs text-slate-500 mt-0.5">Cotas vinculadas à sua conta atual</p>
                     </div>
                     <button type="button" onclick="switchBuyerTab('comprar')" class="px-4 py-2.5 rounded-xl bg-thai-red hover:bg-red-700 text-white font-bold text-xs shadow transition flex items-center gap-2">
                         <i class="fa-solid fa-ticket"></i> Comprar novos números
@@ -525,12 +485,12 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 2: PEDIDOS / COMPRADORES ==================== -->
+        <!-- TAB 2: PEDIDOS -->
         <div id="view-pedidos" class="hidden space-y-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
                 <div class="relative flex-1 max-w-md">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="ordersSearchInput" oninput="renderOrdersList()" placeholder="Buscar por nome, e-mail, telefone ou número da cota..."
+                    <input type="text" id="ordersSearchInput" oninput="renderOrdersList()" placeholder="Buscar por nome, telefone ou número da cota..."
                         class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue">
                 </div>
 
@@ -550,13 +510,13 @@
             <div id="ordersListContainer" class="space-y-3"></div>
         </div>
 
-        <!-- ==================== TAB 3: MAPA DE COTAS ==================== -->
+        <!-- TAB 3: MAPA DE COTAS -->
         <div id="view-mapa" class="hidden space-y-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
                 <div class="relative flex-1 max-w-md">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
                     <input type="text" id="searchInput" oninput="handleMapSearch()" placeholder="Buscar número exato (ex: 0420) ou nome..."
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue focus:border-transparent">
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-thai-blue">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -601,23 +561,17 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 4: REALIZADOR DE SORTEIO ==================== -->
+        <!-- TAB 4: SORTEIO -->
         <div id="view-sorteio" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 bg-gradient-to-br from-thai-navy via-slate-900 to-thai-blue text-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-700 relative overflow-hidden">
                     <i class="fa-solid fa-trophy absolute -right-8 -bottom-8 text-9xl text-white/5 pointer-events-none"></i>
-
                     <div class="relative z-10 text-center max-w-xl mx-auto space-y-6">
                         <div>
                             <span class="inline-block px-3 py-1 rounded-full bg-thai-gold/20 text-thai-gold border border-thai-gold/40 text-xs font-bold uppercase tracking-wider mb-2">
                                 Sorteio Oficial & Transparente
                             </span>
-                            <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide">
-                                Hora da Verdade no Ringue!
-                            </h2>
-                            <p class="text-slate-300 text-sm mt-1">
-                                Selecione os critérios abaixo e clique para sortear o bilhete campeão.
-                            </p>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide">Hora da Verdade no Ringue!</h2>
                         </div>
 
                         <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
@@ -643,12 +597,8 @@
                         <div class="py-4">
                             <div id="drumContainer" class="w-48 h-48 sm:w-56 sm:h-56 mx-auto rounded-full bg-gradient-to-b from-slate-800 to-slate-950 border-4 border-thai-gold shadow-2xl flex flex-col items-center justify-center relative">
                                 <span id="drumStatusLabel" class="text-[11px] uppercase tracking-widest text-slate-400 font-bold mb-1">Bilhete Sorteado</span>
-                                <div id="drumNumber" class="font-display text-5xl sm:text-6xl font-bold text-white tracking-wider">
-                                    ----
-                                </div>
-                                <div id="drumWinnerName" class="text-xs sm:text-sm font-semibold text-thai-gold mt-1.5 px-4 truncate max-w-full">
-                                    Aguardando sorteio
-                                </div>
+                                <div id="drumNumber" class="font-display text-5xl sm:text-6xl font-bold text-white tracking-wider">----</div>
+                                <div id="drumWinnerName" class="text-xs sm:text-sm font-semibold text-thai-gold mt-1.5 px-4 truncate max-w-full">Aguardando sorteio</div>
                             </div>
                         </div>
 
@@ -666,17 +616,14 @@
                         <h3 class="font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-medal text-thai-gold"></i> Ganhadores Sorteados
                         </h3>
-                        <button onclick="clearDrawHistory()" class="text-xs text-slate-400 hover:text-red-600 transition" title="Limpar histórico">
-                            Limpar
-                        </button>
+                        <button onclick="clearDrawHistory()" class="text-xs text-slate-400 hover:text-red-600 transition">Limpar</button>
                     </div>
-
                     <div id="winnersHistoryList" class="flex-1 space-y-3 overflow-y-auto max-h-[420px]"></div>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== TAB 5: CONFIGURAÇÕES & BACKUP ==================== -->
+        <!-- TAB 5: CONFIGURAÇÕES & BACKUP -->
         <div id="view-config" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
@@ -684,40 +631,31 @@
                         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-sliders text-thai-blue"></i> Dados da Campanha & Meta
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Configure a quantidade total de cotas (até 10.000), combos promocionais e chave PIX.</p>
                     </div>
 
                     <form id="settingsForm" onsubmit="saveSettings(event)" class="space-y-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Rifa / Campanha</label>
-                            <input type="text" id="cfgTitle" required
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                            <input type="text" id="cfgTitle" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                         </div>
-
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição do(s) Prêmio(s)</label>
-                            <textarea id="cfgPrize" rows="2" required
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none"></textarea>
+                            <textarea id="cfgPrize" rows="2" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></textarea>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Data Prevista do Sorteio</label>
-                                <input type="date" id="cfgDrawDate"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <input type="date" id="cfgDrawDate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor Unitário da Cota (R$)</label>
-                                <input type="number" step="0.01" min="0.50" id="cfgPrice" oninput="autoCalcGoalHint()" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <input type="number" step="0.01" min="0.50" id="cfgPrice" oninput="autoCalcGoalHint()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             </div>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantidade Total de Cotas</label>
-                                <select id="cfgTotalPreset" onchange="handlePresetChange()"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <select id="cfgTotalPreset" onchange="handlePresetChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                                     <option value="100">100 cotas (000 a 099)</option>
                                     <option value="500">500 cotas (000 a 499)</option>
                                     <option value="1000">1.000 cotas (0000 a 0999)</option>
@@ -725,70 +663,55 @@
                                     <option value="10000">10.000 cotas (0000 a 9999)</option>
                                     <option value="custom">Personalizado...</option>
                                 </select>
-                                <input type="number" id="cfgTotalCustom" min="10" max="10000" placeholder="Digite entre 10 e 10.000" oninput="autoCalcGoalHint()"
-                                    class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <input type="number" id="cfgTotalCustom" min="10" max="10000" oninput="autoCalcGoalHint()" class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
                                     Meta de Arrecadação (R$)
                                     <button type="button" onclick="syncGoalWithTotal()" class="text-[11px] text-thai-blue underline ml-1">Auto</button>
                                 </label>
-                                <input type="number" step="0.01" min="1" id="cfgGoal" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                <input type="number" step="0.01" min="1" id="cfgGoal" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                                 <span id="goalHintText" class="text-[11px] text-slate-400">Capacidade máxima: R$ 50.000,00</span>
                             </div>
                         </div>
 
                         <div class="pt-2 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase text-thai-gold bg-thai-navy inline-block px-2.5 py-1 rounded-md mb-2">
-                                Combos Promocionais (Opcional)
-                            </h3>
-                            <p class="text-[11px] text-slate-500 mb-2.5">Defina preços fechados para pacotes maiores (deixe em 0 para desativar um combo).</p>
+                            <h3 class="text-xs font-bold uppercase text-thai-gold bg-thai-navy inline-block px-2.5 py-1 rounded-md mb-2">Combos Promocionais</h3>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 1: Qtd x Preço Total (R$)</span>
+                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 1: Qtd x Preço (R$)</span>
                                     <div class="flex items-center gap-1.5">
-                                        <input type="number" id="cfgCombo1Qty" min="0" placeholder="Qtd (ex: 10)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
-                                        <input type="number" step="0.01" id="cfgCombo1Price" min="0" placeholder="R$ (ex: 40)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" id="cfgCombo1Qty" min="0" placeholder="10" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" step="0.01" id="cfgCombo1Price" min="0" placeholder="40" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
                                     </div>
                                 </div>
                                 <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 2: Qtd x Preço Total (R$)</span>
+                                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Combo 2: Qtd x Preço (R$)</span>
                                     <div class="flex items-center gap-1.5">
-                                        <input type="number" id="cfgCombo2Qty" min="0" placeholder="Qtd (ex: 25)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
-                                        <input type="number" step="0.01" id="cfgCombo2Price" min="0" placeholder="R$ (ex: 90)" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" id="cfgCombo2Qty" min="0" placeholder="25" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <input type="number" step="0.01" id="cfgCombo2Price" min="0" placeholder="90" class="w-1/2 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="pt-2 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Acesso do Organizador</h3>
-                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail do Organizador</label>
-                            <input type="email" id="cfgAdminEmail" required placeholder="organizador@exemplo.com"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
-                            <span class="text-[11px] text-slate-400 block mt-1">Quem entra com este e-mail vê o painel completo. Todos os outros e-mails entram como compradores.</span>
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Dados PIX para Mensagens WhatsApp</h3>
+                            <h3 class="text-xs font-bold uppercase text-thai-blue mb-3">Dados PIX</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Chave PIX</label>
-                                    <input type="text" id="cfgPixKey" placeholder="CPF, Celular, E-mail ou Aleatória"
-                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                    <input type="text" id="cfgPixKey" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Recebedor / Atleta</label>
-                                    <input type="text" id="cfgPixReceiver" placeholder="Ex: João Silva (Atleta Muay Thai)"
-                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-thai-blue focus:outline-none">
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Recebedor</label>
+                                    <input type="text" id="cfgPixReceiver" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                                 </div>
                             </div>
                         </div>
 
                         <div class="pt-3">
                             <button type="submit" class="w-full py-3 rounded-xl bg-thai-blue hover:bg-blue-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+                                <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações no Firestore
                             </button>
                         </div>
                     </form>
@@ -798,39 +721,39 @@
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                         <div class="border-b border-slate-100 pb-3">
                             <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-database text-emerald-600"></i> Backup e Exportação de Dados
+                                <i class="fa-solid fa-database text-emerald-600"></i> Backup & Migração para o Firestore
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Seus dados ficam salvos automaticamente neste navegador. Faça backups periódicos por segurança.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Exporte dados do Firestore ou envie um backup JSON antigo para o banco.</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button onclick="exportJSON()" class="p-4 rounded-xl border border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-left flex items-start gap-3">
+                            <button type="button" onclick="exportJSON()" class="p-4 rounded-xl border border-slate-200 hover:border-thai-blue hover:bg-blue-50/50 transition text-left flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-lg bg-blue-100 text-thai-blue flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-file-code text-lg"></i>
                                 </div>
                                 <div>
                                     <div class="font-bold text-sm text-slate-800">Exportar Backup (JSON)</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">Arquivo completo para restaurar depois.</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Salva configuração, pedidos e sorteios.</div>
                                 </div>
                             </button>
 
-                            <button onclick="exportCSV()" class="p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition text-left flex items-start gap-3">
+                            <button type="button" onclick="exportCSV()" class="p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition text-left flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-file-csv text-lg"></i>
                                 </div>
                                 <div>
                                     <div class="font-bold text-sm text-slate-800">Planilha de Vendas (CSV)</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">Todas as cotas ocupadas para Excel.</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Cotas ocupadas para Excel.</div>
                                 </div>
                             </button>
                         </div>
 
                         <div class="pt-2">
-                            <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Restaurar Backup (.JSON)</label>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Importar Backup JSON para o Firestore (Apenas Admin)</label>
                             <label class="flex items-center justify-center gap-2 w-full p-3.5 border-2 border-dashed border-slate-300 rounded-xl hover:border-thai-blue hover:bg-slate-50 cursor-pointer transition text-sm font-semibold text-slate-600">
                                 <i class="fa-solid fa-upload text-thai-blue"></i>
                                 <span>Selecionar arquivo de backup JSON</span>
-                                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                                <input type="file" accept=".json" onchange="importJSONToFirestore(event)" class="hidden">
                             </label>
                         </div>
                     </div>
@@ -839,10 +762,7 @@
                         <h3 class="font-bold text-rose-800 flex items-center gap-2 text-base">
                             <i class="fa-solid fa-triangle-exclamation"></i> Zona de Reinício
                         </h3>
-                        <p class="text-xs text-rose-700 leading-relaxed">
-                            Deseja encerrar esta campanha e limpar todos os pedidos e números para iniciar uma nova rifa? Recomendamos exportar um backup antes.
-                        </p>
-                        <button onclick="openResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                        <button type="button" onclick="openResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                             <i class="fa-solid fa-rotate-left"></i> Zerar Cartela / Nova Rifa
                         </button>
                     </div>
@@ -851,13 +771,13 @@
         </div>
     </main>
 
-    <!-- ==================== MODAL: COMPROVANTE DE COTAS ALEATÓRIAS GERADAS ==================== -->
+    <!-- MODAL COMPROVANTE -->
     <div id="orderReceiptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
             <div class="bg-gradient-to-r from-thai-navy to-thai-blue text-white px-6 py-4 flex items-center justify-between">
                 <div>
                     <span class="text-xs uppercase tracking-wider text-thai-gold font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> Cotas Geradas Aleatoriamente
+                        <i class="fa-solid fa-circle-check"></i> Cotas Registradas
                     </span>
                     <h3 id="receiptModalBuyer" class="font-display text-xl font-bold mt-0.5">Comprovante do Participante</h3>
                 </div>
@@ -876,9 +796,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">
-                        Números Sorteados para este Pedido:
-                    </label>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Números deste Pedido:</label>
                     <div id="receiptModalNumbersGrid" class="max-h-36 overflow-y-auto p-3 bg-slate-900 rounded-xl flex flex-wrap gap-1.5"></div>
                 </div>
 
@@ -896,8 +814,7 @@
                             </button>
                         </div>
                     </div>
-                    <textarea id="receiptWhatsappText" rows="5" readonly
-                        class="w-full text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-700 focus:outline-none resize-none"></textarea>
+                    <textarea id="receiptWhatsappText" rows="5" readonly class="w-full text-xs bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-700 focus:outline-none resize-none"></textarea>
                 </div>
 
                 <div id="receiptPixBox" style="display:none" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
@@ -913,7 +830,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: AUDITORIA INDIVIDUAL DE NÚMERO ==================== -->
+    <!-- MODAL AUDITORIA -->
     <div id="ticketAuditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
             <div class="bg-thai-navy text-white px-6 py-4 flex items-center justify-between">
@@ -929,125 +846,125 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: CONFIRMAÇÃO DE REINÍCIO ==================== -->
+    <!-- MODAL RESET -->
     <div id="resetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="text-center">
-                <h3 class="text-lg font-bold text-slate-800">Zerar todos os 10.000 números?</h3>
-                <p class="text-xs text-slate-500 mt-1">
-                    Esta ação apagará todos os pedidos, compradores, reservas e o histórico de sorteios. Todas as cotas voltarão a ficar disponíveis.
-                </p>
+                <h3 class="text-lg font-bold text-slate-800">Zerar todos os números no Firestore?</h3>
+                <p class="text-xs text-slate-500 mt-1">Essa ação remove pedidos, bilhetes e histórico de sorteio do banco de dados.</p>
             </div>
             <div class="flex items-center gap-3 pt-2">
-                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-                    Cancelar
-                </button>
-                <button onclick="confirmResetRaffle()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">
-                    Sim, Zerar Tudo
-                </button>
+                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Cancelar</button>
+                <button onclick="confirmResetRaffle()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">Sim, Zerar Tudo</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <span>🇹🇭 Plataforma de Arrecadação • Rumo ao Mundial de Muay Thai na Tailândia</span>
-            <span>Pronta para publicação gratuita (GitHub Pages / Netlify / Vercel)</span>
+            <span>Conectada ao Firebase (Firestore + Authentication)</span>
         </div>
     </footer>
 
-    <script>
-        const STORAGE_KEY = 'thai_muaythai_raffle_10k_v2';
-        const SESSION_KEY = 'thai_muaythai_raffle_session_v1';
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInAnonymously,
+            signInWithPopup,
+            GoogleAuthProvider,
+            signInWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            query,
+            where,
+            orderBy,
+            runTransaction,
+            getDocs,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const defaultState = {
-            config: {
-                title: 'Rifa Solidária - Mundial na Tailândia',
-                prize: '1º Prêmio: Kit Oficial Muay Thai + Luvas de Couro | 2º Prêmio: Camiseta Exclusiva da Equipe',
-                drawDate: '',
-                totalNumbers: 10000,
-                unitPrice: 5.00,
-                goalAmount: 50000.00,
-                pixKey: '',
-                pixReceiver: '',
-                adminEmail: '',
-                combos: [
-                    { qty: 10, price: 40.00 },
-                    { qty: 25, price: 90.00 }
-                ]
-            },
-            tickets: {},
+        const ADMIN_EMAIL = "yad.nft@gmail.com";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQHmpuvvSHNd4XtyQutukDO_TejY63xrU",
+            authDomain: "rifa-mundial-tailandia-2027.firebaseapp.com",
+            projectId: "rifa-mundial-tailandia-2027",
+            storageBucket: "rifa-mundial-tailandia-2027.firebasestorage.app",
+            messagingSenderId: "659897436393",
+            appId: "1:659897436393:web:84b053f663fc2f1aa58878",
+            measurementId: "G-M7KQCE5Q9G"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const defaultConfig = {
+            title: "Rifa Solidária - Mundial na Tailândia",
+            prize: "1º Prêmio: Kit Oficial Muay Thai + Luvas de Couro | 2º Prêmio: Camiseta Exclusiva da Equipe",
+            drawDate: "",
+            totalNumbers: 10000,
+            unitPrice: 5.00,
+            goalAmount: 50000.00,
+            pixKey: "",
+            pixReceiver: "",
+            adminEmail: ADMIN_EMAIL,
+            combos: [
+                { qty: 10, price: 40.00 },
+                { qty: 25, price: 90.00 }
+            ]
+        };
+
+        let appState = {
+            config: { ...defaultConfig },
+            tickets: {},      // chave: número inteiro (0..9999)
             orders: [],
             drawHistory: []
         };
 
-        let appState = loadState();
         let currentFilter = 'all';
         let currentOrderFilter = 'all';
         let currentThousandPage = 0;
         let activeReceiptOrder = null;
         let isDrawing = false;
-        let currentUser = null; // { email, role: "admin" | "buyer" }
+        let authUser = null;
+        let currentRole = null; // 'admin' | 'buyer' | null
+        let unsubConfig = null;
+        let unsubTickets = null;
+        let unsubOrders = null;
+        let unsubDraw = null;
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    const state = {
-                        config: { ...defaultState.config, ...(parsed.config || {}) },
-                        tickets: parsed.tickets || {},
-                        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-                        drawHistory: Array.isArray(parsed.drawHistory) ? parsed.drawHistory : []
-                    };
-                    // Garante integridade dos números já comprados e confirmados (tickets <-> orders)
-                    state.orders.forEach(order => {
-                        if (!order || !Array.isArray(order.numbers)) return;
-                        order.numbers.forEach(num => {
-                            const existing = state.tickets[num];
-                            if (!existing) {
-                                state.tickets[num] = {
-                                    orderId: order.id,
-                                    status: order.status || 'reserved',
-                                    name: order.name || '',
-                                    phone: order.phone || '',
-                                    email: order.email || ''
-                                };
-                            } else {
-                                // Preserva o status confirmado ('paid') caso já esteja pago no bilhete ou no pedido
-                                const resolvedStatus = (existing.status === 'paid' || order.status === 'paid') ? 'paid' : (existing.status || order.status || 'reserved');
-                                existing.status = resolvedStatus;
-                                order.status = resolvedStatus;
-                                if (!existing.email && order.email) existing.email = order.email;
-                            }
-                        });
-                    });
-                    return state;
-                }
-            } catch (e) {
-                console.error('Erro ao carregar dados do localStorage:', e);
-            }
-            return JSON.parse(JSON.stringify(defaultState));
+        function normalizeEmail(v) {
+            return String(v || '').trim().toLowerCase();
         }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                showToast('Erro ao salvar no navegador. Exporte um backup JSON!', 'error');
-            }
+        function isAdmin() {
+            return !!authUser && currentRole === 'admin';
+        }
+
+        function ticketDocId(num) {
+            return String(num).padStart(4, '0');
         }
 
         function formatTicketNumber(num) {
-            const maxIndex = Math.max(0, appState.config.totalNumbers - 1);
-            const digits = Math.max(3, String(maxIndex).length);
+            const maxIndex = Math.max(0, (appState.config.totalNumbers || 10000) - 1);
+            const digits = Math.max(4, String(maxIndex).length);
             return String(num).padStart(digits, '0');
         }
 
@@ -1062,1182 +979,14 @@
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
 
-        function calculateOrderTotal(qty) {
-            const unit = Number(appState.config.unitPrice) || 5;
-            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
-            const exactCombo = combos.find(c => Number(c.qty) === Number(qty));
-            if (exactCombo) {
-                const regular = qty * unit;
-                const savings = Math.max(0, regular - exactCombo.price);
-                return { total: exactCombo.price, isPromo: true, savings };
-            }
-            return { total: qty * unit, isPromo: false, savings: 0 };
-        }
-
-        function getPurchaseQty() {
-            return Math.max(1, parseInt(document.getElementById('purchaseQtyInput').value, 10) || 1);
-        }
-
-        function setPurchaseQty(val) {
-            const maxAvail = getAvailableCount();
-            const clamped = Math.max(1, Math.min(maxAvail || 1, val));
-            document.getElementById('purchaseQtyInput').value = clamped;
-            updatePurchaseSummary();
-        }
-
-        function adjustPurchaseQty(delta) {
-            const current = getPurchaseQty();
-            if (current === 1 && delta > 1) {
-                setPurchaseQty(delta);
-            } else {
-                setPurchaseQty(current + delta);
-            }
-        }
-
-        function updatePurchaseSummary() {
-            const qty = getPurchaseQty();
-            const { total, isPromo, savings } = calculateOrderTotal(qty);
-            document.getElementById('purchaseTotalDisplay').textContent = formatCurrency(total);
-
-            const badge = document.getElementById('purchaseDiscountBadge');
-            if (isPromo && savings > 0) {
-                badge.textContent = `🔥 Combo Promocional! Economia de ${formatCurrency(savings)}`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        function renderPromoCombos() {
-            const card = document.getElementById('promoCombosCard');
-            const list = document.getElementById('promoCombosList');
-            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
-
-            if (combos.length === 0) {
-                card.classList.add('hidden');
-                return;
-            }
-            card.classList.remove('hidden');
-
-            list.innerHTML = combos.map(c => {
-                const unitEff = c.price / c.qty;
-                return `
-                    <button type="button" onclick="setPurchaseQty(${c.qty})" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
-                        <div class="font-display text-lg font-bold text-thai-gold">${c.qty} Cotas</div>
-                        <div class="text-sm font-bold text-white">${formatCurrency(c.price)}</div>
-                        <div class="text-[10px] text-slate-300 mt-0.5">${formatCurrency(unitEff)} cada</div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function getAvailableCount() {
-            const total = appState.config.totalNumbers;
-            const occupied = Object.keys(appState.tickets).length;
-            return Math.max(0, total - occupied);
-        }
-
-        function allocateRandomTickets(quantity) {
-            const total = appState.config.totalNumbers;
-            const availablePool = [];
-            for (let i = 0; i < total; i++) {
-                if (!appState.tickets[i]) {
-                    availablePool.push(i);
-                }
-            }
-
-            if (availablePool.length < quantity) {
-                return null;
-            }
-
-            const picked = [];
-            const n = availablePool.length;
-            for (let i = 0; i < quantity; i++) {
-                const randIdx = i + Math.floor(Math.random() * (n - i));
-                const chosen = availablePool[randIdx];
-                availablePool[randIdx] = availablePool[i];
-                picked.push(chosen);
-            }
-
-            return picked.sort((a, b) => a - b);
-        }
-
-        function processRandomPurchase(e) {
-            e.preventDefault();
-            if (!currentUser) {
-                showToast('Faça login para comprar.', 'error');
-                return;
-            }
-            const qty = getPurchaseQty();
-            const name = document.getElementById('buyName').value.trim();
-            const phone = document.getElementById('buyPhone').value.trim();
-            // Comprador sempre cria reserva; só o organizador pode lançar como já pago
-            const status = isAdmin() ? document.getElementById('buyStatus').value : 'reserved';
-            const notes = document.getElementById('buyNotes').value.trim();
-            const email = isAdmin()
-                ? normalizeEmail(document.getElementById('buyEmail').value)
-                : currentUser.email;
-
-            if (email && !isValidEmail(email)) {
-                showToast('O e-mail do comprador não parece válido.', 'error');
-                return;
-            }
-
-            if (!name || !phone) {
-                showToast('Preencha o nome e o WhatsApp do participante.', 'error');
-                return;
-            }
-
-            const avail = getAvailableCount();
-            if (avail === 0) {
-                showToast('Todas as cotas desta rifa já foram preenchidas!', 'error');
-                return;
-            }
-
-            if (qty > avail) {
-                showToast(`Restam apenas ${avail} cotas disponíveis no momento.`, 'error');
-                setPurchaseQty(avail);
-                return;
-            }
-
-            const assignedNumbers = allocateRandomTickets(qty);
-            if (!assignedNumbers) {
-                showToast('Erro ao sortear cotas disponíveis.', 'error');
-                return;
-            }
-
-            const { total } = calculateOrderTotal(qty);
-            const orderId = 'PED-' + Date.now().toString(36).toUpperCase();
-
-            const newOrder = {
-                id: orderId,
-                name,
-                phone,
-                email,
-                notes,
-                status,
-                numbers: assignedNumbers,
-                totalAmount: total,
-                createdAt: new Date().toISOString()
-            };
-
-            assignedNumbers.forEach(num => {
-                appState.tickets[num] = {
-                    orderId,
-                    status,
-                    name,
-                    phone,
-                    email
-                };
-            });
-
-            appState.orders.unshift(newOrder);
-            saveState();
-
-            document.getElementById('buyName').value = '';
-            document.getElementById('buyPhone').value = '';
-            document.getElementById('buyNotes').value = '';
-            const buyEmailEl = document.getElementById('buyEmail');
-            if (buyEmailEl) buyEmailEl.value = '';
-
-            renderAll();
-            openOrderReceiptModal(newOrder);
-            showToast(`${qty} cota(s) gerada(s) aleatoriamente para ${name}!`, 'success');
-        }
-
-        function buildOrderWhatsappMessage(order) {
-            const numsFormatted = order.numbers.map(formatTicketNumber).join(', ');
-            const totalValue = formatCurrency(order.totalAmount);
-            const campaign = appState.config.title;
-            const pixKey = appState.config.pixKey || '[Chave PIX não configurada]';
-            const pixReceiver = appState.config.pixReceiver ? ` (${appState.config.pixReceiver})` : '';
-            const drawDateText = appState.config.drawDate ? `\n📅 Sorteio previsto: ${formatDateBR(appState.config.drawDate)}` : '';
-
-            if (order.status === 'paid') {
-                return `Olá *${order.name}*! 🥊🇹🇭\n\nPagamento confirmado na *${campaign}*!\n✅ Quantidade: *${order.numbers.length} cota(s)*\n🎟️ Seus números da sorte: *${numsFormatted}*\n💰 Valor pago: *${totalValue}*${drawDateText}\n\nMuito obrigado pelo apoio rumo ao Mundial na Tailândia! Boa sorte! 🙏🏆`;
-            } else {
-                return `Olá *${order.name}*! 🥊🇹🇭\n\nSua reserva na *${campaign}* foi registrada!\n🎟️ Quantidade: *${order.numbers.length} cota(s)*\n🔢 Seus números sorteados: *${numsFormatted}*\n💰 Valor total: *${totalValue}*${drawDateText}\n\nPara confirmar seus bilhetes, faça o PIX para:\n🔑 Chave PIX: *${pixKey}*${pixReceiver}\n\nAssim que pagar, envie o comprovante por aqui! Obrigado pelo apoio! 🙏`;
-            }
-        }
-
-        function openOrderReceiptModal(order) {
-            activeReceiptOrder = order;
-            document.getElementById('receiptModalBuyer').textContent = order.name;
-            document.getElementById('receiptModalSummary').textContent = `${order.numbers.length} cota(s) • ${formatCurrency(order.totalAmount)}`;
-
-            const badgeEl = document.getElementById('receiptModalStatusBadge');
-            if (order.status === 'paid') {
-                badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">🔵 Pago Confirmado</span>`;
-            } else {
-                badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">🟡 Reservado (PIX)</span>`;
-            }
-
-            const gridEl = document.getElementById('receiptModalNumbersGrid');
-            gridEl.innerHTML = order.numbers.map(n => `
-                <span class="px-2.5 py-1 rounded-lg bg-thai-blue text-thai-gold font-display font-bold text-xs tracking-wider border border-blue-700">
-                    ${formatTicketNumber(n)}
-                </span>
-            `).join('');
-
-            document.getElementById('receiptWhatsappText').value = buildOrderWhatsappMessage(order);
-
-            // Organizador vê a mensagem de WhatsApp; comprador vê as instruções de PIX
-            const admin = isAdmin();
-            document.getElementById('receiptWhatsappBox').style.display = admin ? '' : 'none';
-            document.getElementById('receiptPixBox').style.display = admin ? 'none' : '';
-            if (!admin) renderReceiptPix(order);
-
-            const modal = document.getElementById('orderReceiptModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function renderReceiptPix(order) {
-            const box = document.getElementById('receiptPixContent');
-            const key = appState.config.pixKey;
-            const receiver = appState.config.pixReceiver;
-
-            if (order.status === 'paid') {
-                box.innerHTML = `
-                    <div class="flex items-start gap-2.5 text-emerald-800">
-                        <i class="fa-solid fa-circle-check text-lg mt-0.5"></i>
-                        <div>
-                            <div class="text-sm font-bold">Pagamento confirmado!</div>
-                            <p class="text-xs mt-0.5">Seus números já estão valendo para o sorteio. Boa sorte! 🥊</p>
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            if (!key) {
-                box.innerHTML = `
-                    <div class="flex items-start gap-2.5 text-amber-800">
-                        <i class="fa-solid fa-clock text-lg mt-0.5"></i>
-                        <div>
-                            <div class="text-sm font-bold">Reserva registrada!</div>
-                            <p class="text-xs mt-0.5">O organizador ainda não informou a chave PIX. Entre em contato com ele para combinar o pagamento de ${formatCurrency(order.totalAmount)}.</p>
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            box.innerHTML = `
-                <div class="space-y-2.5">
-                    <div class="text-sm font-bold text-emerald-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-qrcode"></i> Pague ${formatCurrency(order.totalAmount)} via PIX
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <code class="flex-1 min-w-0 truncate px-3 py-2 bg-white border border-emerald-200 rounded-lg text-xs text-slate-700">${escapeHTML(key)}</code>
-                        <button type="button" onclick="copyPixKey()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1 shrink-0">
-                            <i class="fa-regular fa-copy"></i> Copiar
-                        </button>
-                    </div>
-                    ${receiver ? `<p class="text-xs text-slate-600">Recebedor: <strong>${escapeHTML(receiver)}</strong></p>` : ''}
-                    <p class="text-[11px] text-slate-500">Depois de pagar, envie o comprovante ao organizador. Suas cotas ficam reservadas até a confirmação.</p>
-                </div>`;
-        }
-
-        function copyPixKey() {
-            copyTextFallback(appState.config.pixKey || '', 'Chave PIX copiada!');
-        }
-
-        function closeOrderReceiptModal() {
-            const modal = document.getElementById('orderReceiptModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            activeReceiptOrder = null;
-        }
-
-        function copyReceiptWhatsapp() {
-            const textarea = document.getElementById('receiptWhatsappText');
-            copyTextFallback(textarea.value, 'Comprovante copiado para o WhatsApp!');
-        }
-
-        function sendReceiptWhatsappDirect() {
-            if (!activeReceiptOrder) return;
-            const rawPhone = (activeReceiptOrder.phone || '').replace(/\D/g, '');
-            const text = encodeURIComponent(document.getElementById('receiptWhatsappText').value);
-            const phoneWithCountry = rawPhone.length >= 10 && !rawPhone.startsWith('55') ? `55${rawPhone}` : rawPhone;
-            const url = phoneWithCountry
-                ? `https://wa.me/${phoneWithCountry}?text=${text}`
-                : `https://wa.me/?text=${text}`;
-            openExternalLinkSafely(url);
-        }
-
-        function openExternalLinkSafely(url) {
-            try {
-                const win = window.open(url, '_blank', 'noopener,noreferrer');
-                if (!win) {
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                }
-            } catch (e) {
-                showToast('Não foi possível abrir o link externo neste ambiente.', 'info');
-            }
-        }
-
-        function setOrderFilter(filter) {
-            currentOrderFilter = filter;
-            document.querySelectorAll('.ofilter-btn').forEach(btn => {
-                const f = btn.getAttribute('data-ofilter');
-                if (f === filter) {
-                    btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white shadow-xs transition';
-                } else {
-                    if (f === 'reserved') btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition';
-                    else if (f === 'paid') btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition';
-                    else btn.className = 'ofilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-                }
-            });
-            renderOrdersList();
-        }
-
-        function renderOrdersList() {
-            const container = document.getElementById('ordersListContainer');
-            const query = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
-
-            const allCount = appState.orders.length;
-            const reservedCount = appState.orders.filter(o => o.status === 'reserved').length;
-            const paidCount = appState.orders.filter(o => o.status === 'paid').length;
-
-            document.getElementById('navOrdersCount').textContent = allCount;
-            document.getElementById('ocount-all').textContent = allCount;
-            document.getElementById('ocount-reserved').textContent = reservedCount;
-            document.getElementById('ocount-paid').textContent = paidCount;
-
-            const filtered = appState.orders.filter(order => {
-                if (currentOrderFilter !== 'all' && order.status !== currentOrderFilter) return false;
-                if (!query) return true;
-                const matchName = order.name.toLowerCase().includes(query);
-                const matchPhone = (order.phone || '').toLowerCase().includes(query);
-                const matchNum = order.numbers.some(n => formatTicketNumber(n).includes(query) || String(n) === query);
-                const matchEmail = (order.email || '').toLowerCase().includes(query);
-                return matchName || matchPhone || matchNum || matchEmail;
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400">
-                        <i class="fa-solid fa-ticket text-4xl mb-2 opacity-40"></i>
-                        <p class="font-medium text-sm">Nenhum pedido encontrado.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = filtered.map(order => {
-                const isPaid = order.status === 'paid';
-                const statusBadge = isPaid
-                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🔵 Pago</span>`
-                    : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🟡 Pendente PIX</span>`;
-
-                const previewNums = order.numbers.slice(0, 18).map(n =>
-                    `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-display font-bold text-xs text-slate-700">${formatTicketNumber(n)}</span>`
-                ).join('');
-                const extraNums = order.numbers.length > 18
-                    ? `<span class="px-2 py-0.5 rounded bg-thai-blue text-white font-bold text-xs">+${order.numbers.length - 18} cotas</span>`
-                    : '';
-
-                return `
-                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div class="space-y-2 flex-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                ${statusBadge}
-                                <span class="font-bold text-base text-slate-800">${escapeHTML(order.name)}</span>
-                                <span class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(order.phone)}</span>
-                                ${order.email ? `<span class="text-xs text-slate-500"><i class="fa-regular fa-envelope text-thai-blue"></i> ${escapeHTML(order.email)}</span>` : ''}
-                                <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${order.numbers.length} cota(s) • ${formatCurrency(order.totalAmount)}</span>
-                            </div>
-                            <div class="flex flex-wrap gap-1 pt-0.5">
-                                ${previewNums}
-                                ${extraNums}
-                            </div>
-                            ${order.notes ? `<p class="text-xs text-slate-400 italic">Obs: ${escapeHTML(order.notes)}</p>` : ''}
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
-                            ${!isPaid ? `
-                                <button onclick="markOrderPaid('${order.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-check"></i> Confirmar PIX
-                                </button>
-                            ` : ''}
-                            <button onclick="viewOrderReceiptById('${order.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-                                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Ver / Enviar
-                            </button>
-                            <button onclick="cancelOrderById('${order.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="Cancelar pedido e liberar números">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function markOrderPaid(orderId) {
-            const order = appState.orders.find(o => o.id === orderId);
-            if (!order) return;
-            order.status = 'paid';
-            order.numbers.forEach(num => {
-                if (appState.tickets[num]) {
-                    appState.tickets[num].status = 'paid';
-                }
-            });
-            saveState();
-            renderAll();
-            showToast(`Pagamento confirmado para ${order.name}!`, 'success');
-        }
-
-        function viewOrderReceiptById(orderId) {
-            const order = appState.orders.find(o => o.id === orderId);
-            if (order) openOrderReceiptModal(order);
-        }
-
-        function cancelOrderById(orderId) {
-            const idx = appState.orders.findIndex(o => o.id === orderId);
-            if (idx === -1) return;
-            const order = appState.orders[idx];
-            order.numbers.forEach(num => {
-                delete appState.tickets[num];
-            });
-            appState.orders.splice(idx, 1);
-            saveState();
-            renderAll();
-            showToast(`Pedido de ${order.name} cancelado e ${order.numbers.length} cota(s) liberada(s).`, 'info');
-        }
-
-        function getBuyerShareUrl() {
-            try {
-                const href = window.location && window.location.href ? window.location.href : '';
-                if (!href || href.startsWith('about:') || href.startsWith('blob:')) {
-                    return 'https://rumo-ao-mundial-tailandia.netlify.app/';
-                }
-                const url = new URL(href);
-                url.searchParams.set('modo', 'comprador');
-                return url.toString();
-            } catch (e) {
-                return 'https://rumo-ao-mundial-tailandia.netlify.app/';
-            }
-        }
-
-        function buildBuyerPromoMessage() {
-            const shareUrl = getBuyerShareUrl();
-            const campaign = appState.config.title;
-            const prize = appState.config.prize;
-            const unitPrice = formatCurrency(appState.config.unitPrice);
-            const drawDateText = appState.config.drawDate ? `\n📅 *Sorteio:* ${formatDateBR(appState.config.drawDate)}` : '';
-
-            return `🥊🇹🇭 *${campaign}* 🇹🇭🥊\n\nApoie nossa jornada rumo ao Mundial na Tailândia e concorra a prêmios incríveis!\n\n🎁 *Prêmios:* ${prize}\n🎟️ *Valor da cota:* ${unitPrice}${drawDateText}\n\n👉 *Garanta suas cotas aqui:*\n${shareUrl}`;
-        }
-
-        function renderBuyerShareBox() {
-            const input = document.getElementById('buyerShareLinkInput');
-            if (input) {
-                input.value = getBuyerShareUrl();
-            }
-        }
-
-        function copyTextFallback(text, successMsg) {
-            try {
-                const tempArea = document.createElement('textarea');
-                tempArea.value = text;
-                tempArea.setAttribute('readonly', '');
-                tempArea.style.position = 'fixed';
-                tempArea.style.opacity = '0';
-                document.body.appendChild(tempArea);
-                tempArea.select();
-                tempArea.setSelectionRange(0, 99999);
-                const ok = document.execCommand('copy');
-                document.body.removeChild(tempArea);
-                if (ok) {
-                    showToast(successMsg, 'success');
-                } else {
-                    showToast('Copie o texto manualmente do campo exibido.', 'info');
-                }
-            } catch (e) {
-                showToast('Não foi possível copiar o link automaticamente.', 'error');
-            }
-        }
-
-        function copyBuyerShareLink() {
-            const url = getBuyerShareUrl();
-            copyTextFallback(url, 'Link para compradores copiado!');
-        }
-
-        function copyBuyerPromoText() {
-            const msg = buildBuyerPromoMessage();
-            copyTextFallback(msg, 'Texto completo de divulgação copiado!');
-        }
-
-        function openBuyerPromoWhatsapp() {
-            const encoded = encodeURIComponent(buildBuyerPromoMessage());
-            openExternalLinkSafely(`https://wa.me/?text=${encoded}`);
-        }
-
-        function renderAll() {
-            try {
-                renderHeaderAndKPIs();
-                renderPromoCombos();
-                updatePurchaseSummary();
-                renderLoginInfo();
-                if (isAdmin()) {
-                    renderRecentOrdersFeed();
-                    renderBuyerShareBox();
-                    renderOrdersList();
-                    renderThousandTabs();
-                    renderGrid();
-                    populateSettingsForm();
-                    updateEligibleCount();
-                    renderWinnersHistory();
-                } else {
-                    // Comprador só recebe os dados dele: nada de lista geral de pedidos/compradores
-                    renderMyOrders();
-                    prefillBuyerForm();
-                }
-            } catch (err) {
-                console.error('Erro ao renderizar interface:', err);
-            }
-        }
-
-        function renderHeaderAndKPIs() {
-            const { title, prize, drawDate, totalNumbers, unitPrice, goalAmount } = appState.config;
-            const maxLabel = formatTicketNumber(totalNumbers - 1);
-            const minLabel = formatTicketNumber(0);
-
-            document.getElementById('headerTitle').textContent = title;
-            document.getElementById('bannerPrizeDesc').innerHTML = `<i class="fa-solid fa-gift text-thai-red mr-1.5"></i> ${escapeHTML(prize)}`;
-            document.getElementById('headerDrawDate').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatDateBR(drawDate)}`;
-            document.getElementById('kpiUnitPrice').textContent = formatCurrency(unitPrice);
-            document.getElementById('kpiTotalNumbers').textContent = totalNumbers.toLocaleString('pt-BR');
-            document.getElementById('kpiRangeLabel').textContent = `${minLabel} a ${maxLabel}`;
-            document.getElementById('infoRangeText').textContent = `${minLabel} a ${maxLabel}`;
-
-            let paidCount = 0;
-            let reservedCount = 0;
-
-            for (let i = 0; i < totalNumbers; i++) {
-                const t = appState.tickets[i];
-                if (t && t.status === 'paid') paidCount++;
-                else if (t && t.status === 'reserved') reservedCount++;
-            }
-
-            const availableCount = totalNumbers - paidCount - reservedCount;
-
-            let paidAmount = 0;
-            let reservedAmount = 0;
-            appState.orders.forEach(o => {
-                if (o.status === 'paid') paidAmount += Number(o.totalAmount || 0);
-                else if (o.status === 'reserved') reservedAmount += Number(o.totalAmount || 0);
-            });
-
-            const goal = Number(goalAmount) || (totalNumbers * unitPrice);
-            const remaining = Math.max(0, goal - paidAmount);
-
-            const paidPct = goal > 0 ? Math.min(100, (paidAmount / goal) * 100) : 0;
-            const reservedPct = goal > 0 ? Math.min(100 - paidPct, (reservedAmount / goal) * 100) : 0;
-
-            document.getElementById('kpiPaidAmount').textContent = formatCurrency(paidAmount);
-            document.getElementById('kpiPaidCount').textContent = `${paidCount.toLocaleString('pt-BR')} ${paidCount === 1 ? 'cota paga' : 'cotas pagas'}`;
-
-            document.getElementById('kpiReservedAmount').textContent = formatCurrency(reservedAmount);
-            document.getElementById('kpiReservedCount').textContent = `${reservedCount.toLocaleString('pt-BR')} ${reservedCount === 1 ? 'cota reservada' : 'cotas reservadas'}`;
-
-            document.getElementById('kpiRemainingAmount').textContent = formatCurrency(remaining);
-            document.getElementById('kpiAvailableCount').textContent = `${availableCount.toLocaleString('pt-BR')} ${availableCount === 1 ? 'disponível' : 'disponíveis'}`;
-
-            document.getElementById('kpiGoalAmount').textContent = formatCurrency(goal);
-            document.getElementById('kpiGoalPercent').textContent = `${paidPct.toFixed(1)}% concluído (pago)`;
-
-            document.getElementById('barPaid').style.width = `${paidPct}%`;
-            document.getElementById('barReserved').style.width = `${reservedPct}%`;
-            document.getElementById('progressSummaryText').textContent = `${paidPct.toFixed(1)}% Pago • ${reservedPct.toFixed(1)}% Reservado`;
-
-            document.getElementById('count-all').textContent = totalNumbers.toLocaleString('pt-BR');
-            document.getElementById('count-available').textContent = availableCount.toLocaleString('pt-BR');
-            document.getElementById('count-reserved').textContent = reservedCount.toLocaleString('pt-BR');
-            document.getElementById('count-paid').textContent = paidCount.toLocaleString('pt-BR');
-        }
-
-        function renderRecentOrdersFeed() {
-            const feed = document.getElementById('recentOrdersFeed');
-            const recent = appState.orders.slice(0, 4);
-            if (recent.length === 0) {
-                feed.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma participação registrada ainda.</p>`;
-                return;
-            }
-            feed.innerHTML = recent.map(o => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <div class="min-w-0 pr-2">
-                        <div class="font-bold text-slate-800 truncate">${escapeHTML(o.name)}</div>
-                        <div class="text-[11px] text-slate-500">${o.numbers.length} cota(s) • ${formatCurrency(o.totalAmount)}</div>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${o.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                        ${o.status === 'paid' ? 'Pago' : 'PIX'}
-                    </span>
-                </div>
-            `).join('');
-        }
-
-        function renderThousandTabs() {
-            const container = document.getElementById('thousandTabsContainer');
-            const total = appState.config.totalNumbers;
-            const pageSize = 1000;
-            const numPages = Math.ceil(total / pageSize);
-
-            if (currentThousandPage >= numPages) {
-                currentThousandPage = 0;
-            }
-
-            let html = '';
-            for (let p = 0; p < numPages; p++) {
-                const start = p * pageSize;
-                const end = Math.min(total - 1, (p + 1) * pageSize - 1);
-                const active = p === currentThousandPage;
-                html += `
-                    <button type="button" onclick="selectThousandPage(${p})"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${active ? 'bg-thai-blue text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                        ${formatTicketNumber(start)} - ${formatTicketNumber(end)}
-                    </button>
-                `;
-            }
-            container.innerHTML = html;
-        }
-
-        function selectThousandPage(pageIdx) {
-            currentThousandPage = pageIdx;
-            renderThousandTabs();
-            renderGrid();
-        }
-
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                const f = btn.getAttribute('data-filter');
-                if (f === filter) {
-                    btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-thai-navy text-white shadow-xs transition';
-                } else {
-                    if (f === 'reserved') btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition';
-                    else if (f === 'paid') btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-blue-100 text-thai-blue hover:bg-blue-200 transition';
-                    else btn.className = 'filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-                }
-            });
-            renderGrid();
-        }
-
-        function handleMapSearch() {
-            renderGrid();
-        }
-
-        function renderGrid() {
-            const grid = document.getElementById('numbersGrid');
-            const emptyState = document.getElementById('emptySearchState');
-            const headingEl = document.getElementById('mapRangeHeading');
-            const tabsWrapper = document.getElementById('thousandTabsWrapper');
-            const searchQuery = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-            const total = appState.config.totalNumbers;
-
-            grid.innerHTML = '';
-            let startIdx = currentThousandPage * 1000;
-            let endIdx = Math.min(total - 1, startIdx + 999);
-
-            const isGlobalQuery = searchQuery.length > 0 || currentFilter === 'paid' || currentFilter === 'reserved';
-            if (isGlobalQuery) {
-                startIdx = 0;
-                endIdx = total - 1;
-                tabsWrapper.classList.add('opacity-40', 'pointer-events-none');
-            } else {
-                tabsWrapper.classList.remove('opacity-40', 'pointer-events-none');
-            }
-
-            let renderedCount = 0;
-            const maxRenderLimit = 1000;
-            const fragment = document.createDocumentFragment();
-
-            for (let i = startIdx; i <= endIdx; i++) {
-                const ticket = appState.tickets[i] || { status: 'available', name: '' };
-                const formattedNum = formatTicketNumber(i);
-
-                if (currentFilter !== 'all' && ticket.status !== currentFilter) continue;
-
-                if (searchQuery) {
-                    const matchNum = formattedNum.includes(searchQuery) || String(i) === searchQuery;
-                    const matchName = ticket.name && ticket.name.toLowerCase().includes(searchQuery);
-                    if (!matchNum && !matchName) continue;
-                }
-
-                if (renderedCount >= maxRenderLimit) break;
-                renderedCount++;
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => openAuditModal(i);
-
-                let baseClasses = 'relative rounded-lg p-1.5 flex flex-col items-center justify-center transition border text-center select-none min-h-[52px] ';
-                if (ticket.status === 'paid') {
-                    baseClasses += 'bg-thai-blue border-blue-900 text-white hover:bg-blue-800 ';
-                } else if (ticket.status === 'reserved') {
-                    baseClasses += 'bg-amber-400 border-amber-500 text-slate-900 hover:bg-amber-300 ';
-                } else {
-                    baseClasses += 'bg-emerald-50/70 border-emerald-300 text-emerald-900 hover:bg-emerald-100 ';
-                }
-                btn.className = baseClasses;
-
-                const buyerLabel = ticket.name
-                    ? `<span class="text-[9px] font-medium truncate w-full mt-0.5 opacity-90">${escapeHTML(ticket.name.split(' ')[0])}</span>`
-                    : `<span class="text-[9px] opacity-50 mt-0.5">Livre</span>`;
-
-                btn.innerHTML = `
-                    <span class="font-display font-bold text-sm leading-none tracking-wide">${formattedNum}</span>
-                    ${buyerLabel}
-                `;
-                fragment.appendChild(btn);
-            }
-
-            grid.appendChild(fragment);
-
-            if (isGlobalQuery) {
-                headingEl.textContent = `Resultados filtrados: ${renderedCount} cota(s) exibida(s)`;
-            } else {
-                headingEl.textContent = `Exibindo cotas ${formatTicketNumber(startIdx)} a ${formatTicketNumber(endIdx)} (Clique em qualquer número para auditar)`;
-            }
-
-            if (renderedCount === 0) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
-            }
-        }
-
-        function openAuditModal(num) {
-            const ticket = appState.tickets[num];
-            const modal = document.getElementById('ticketAuditModal');
-            document.getElementById('auditTicketTitle').textContent = `Bilhete ${formatTicketNumber(num)}`;
-
-            const body = document.getElementById('auditTicketBody');
-            if (!ticket) {
-                body.innerHTML = `
-                    <div class="text-center py-4 space-y-3">
-                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">🟢 Cota Disponível</span>
-                        <p class="text-xs text-slate-500">Este número ainda não foi sorteado para nenhum comprador. Ele entra automaticamente no pool de atribuição aleatória na aba <strong>Comprar Cotas</strong>.</p>
-                        <button onclick="closeAuditModal(); switchTab('comprar');" class="w-full py-2.5 rounded-xl bg-thai-blue text-white font-bold text-xs">
-                            Ir para Compra Aleatória
-                        </button>
-                    </div>
-                `;
-            } else {
-                const order = appState.orders.find(o => o.id === ticket.orderId);
-                body.innerHTML = `
-                    <div class="space-y-3 text-xs">
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                            <span class="text-slate-500 font-bold uppercase">Status</span>
-                            <span class="px-2.5 py-1 rounded-full font-bold ${ticket.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                                ${ticket.status === 'paid' ? '🔵 Pago Confirmado' : '🟡 Reservado (Aguardando PIX)'}
-                            </span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                            <div class="text-slate-400 font-bold uppercase">Comprador</div>
-                            <div class="text-sm font-bold text-slate-800">${escapeHTML(ticket.name)}</div>
-                            <div class="text-slate-600"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(ticket.phone || 'Não informado')}</div>
-                        </div>
-                        ${order ? `
-                            <div class="pt-2 flex flex-col gap-2">
-                                <button onclick="closeAuditModal(); openOrderReceiptModal(appState.orders.find(o => o.id === '${order.id}'));" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i> Ver Pedido Completo (${order.numbers.length} cotas)
-                                </button>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAuditModal() {
-            const modal = document.getElementById('ticketAuditModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function updateEligibleCount() {
-            const mode = document.getElementById('drawPoolMode').value;
-            const eligible = getEligibleTickets(mode);
-            document.getElementById('eligibleTicketsCount').textContent = eligible.length.toLocaleString('pt-BR');
-        }
-
-        function getEligibleTickets(mode) {
-            const eligible = [];
-            for (let i = 0; i < appState.config.totalNumbers; i++) {
-                const t = appState.tickets[i];
-                if (!t) continue;
-                if (mode === 'paid' && t.status === 'paid') {
-                    eligible.push({ number: i, ...t });
-                } else if (mode === 'all_sold' && (t.status === 'paid' || t.status === 'reserved')) {
-                    eligible.push({ number: i, ...t });
-                }
-            }
-            return eligible;
-        }
-
-        async function startRaffleDraw() {
-            if (isDrawing) return;
-
-            const mode = document.getElementById('drawPoolMode').value;
-            const eligible = getEligibleTickets(mode);
-
-            if (eligible.length === 0) {
-                showToast('Não há cotas elegíveis para realizar o sorteio com este filtro!', 'error');
-                return;
-            }
-
-            isDrawing = true;
-            const btn = document.getElementById('btnStartDraw');
-            btn.disabled = true;
-            btn.classList.add('opacity-60', 'cursor-not-allowed');
-
-            let synth = null;
-            try {
-                await Tone.start();
-                synth = new Tone.Synth({
-                    oscillator: { type: 'triangle' },
-                    envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 }
-                }).toDestination();
-            } catch (e) {}
-
-            const drumNumberEl = document.getElementById('drumNumber');
-            const drumWinnerEl = document.getElementById('drumWinnerName');
-            const drumStatusEl = document.getElementById('drumStatusLabel');
-            const drumContainer = document.getElementById('drumContainer');
-
-            drumContainer.classList.remove('animate-gold-pulse');
-            drumStatusEl.textContent = 'Sorteando...';
-            drumWinnerEl.textContent = 'Cruzando as luvas...';
-
-            const winnerIndex = Math.floor(Math.random() * eligible.length);
-            const winner = eligible[winnerIndex];
-
-            let step = 0;
-            const totalSteps = 38;
-
-            function tickRoulette() {
-                step++;
-                const randomPreview = eligible[Math.floor(Math.random() * eligible.length)];
-                drumNumberEl.textContent = formatTicketNumber(randomPreview.number);
-
-                if (synth) {
-                    try {
-                        const pitch = 280 + (step * 10);
-                        synth.triggerAttackRelease(pitch, '32n');
-                    } catch (e) {}
-                }
-
-                if (step < totalSteps) {
-                    const delay = 45 + Math.pow(step / totalSteps, 2.4) * 260;
-                    setTimeout(tickRoulette, delay);
-                } else {
-                    drumNumberEl.textContent = formatTicketNumber(winner.number);
-                    drumStatusEl.textContent = '🏆 GANHADOR OFICIAL 🏆';
-                    drumWinnerEl.textContent = winner.name;
-                    drumContainer.classList.add('animate-gold-pulse');
-
-                    if (synth) {
-                        try {
-                            const poly = new Tone.PolySynth(Tone.Synth).toDestination();
-                            poly.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n');
-                        } catch (e) {}
-                    }
-
-                    if (typeof confetti === 'function') {
-                        confetti({
-                            particleCount: 120,
-                            spread: 80,
-                            origin: { y: 0.6 },
-                            colors: ['#DC2626', '#1E3A8A', '#F59E0B', '#FFFFFF']
-                        });
-                    }
-
-                    const prizeLabel = document.getElementById('drawPrizeLabel').value.trim() || 'Prêmio Sorteado';
-                    appState.drawHistory.unshift({
-                        id: Date.now(),
-                        prize: prizeLabel,
-                        number: winner.number,
-                        name: winner.name,
-                        phone: winner.phone || '',
-                        status: winner.status,
-                        timestamp: new Date().toLocaleString('pt-BR')
-                    });
-
-                    saveState();
-                    renderWinnersHistory();
-
-                    isDrawing = false;
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
-                }
-            }
-
-            tickRoulette();
-        }
-
-        function renderWinnersHistory() {
-            const container = document.getElementById('winnersHistoryList');
-            if (!appState.drawHistory || appState.drawHistory.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <i class="fa-solid fa-award text-3xl mb-2 opacity-50"></i>
-                        <p class="text-xs">Nenhum sorteio realizado ainda.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = appState.drawHistory.map(item => `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-                    <div class="w-14 h-12 rounded-xl bg-thai-navy text-thai-gold font-display font-bold text-base flex items-center justify-center shrink-0 border border-thai-gold/40">
-                        ${formatTicketNumber(item.number)}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-[11px] font-bold uppercase text-thai-red truncate">${escapeHTML(item.prize)}</div>
-                        <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(item.name)}</div>
-                        <div class="text-[11px] text-slate-400">${item.timestamp}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function clearDrawHistory() {
-            appState.drawHistory = [];
-            saveState();
-            renderWinnersHistory();
-            showToast('Histórico de sorteios limpo.', 'info');
-        }
-
-        function populateSettingsForm() {
-            const c = appState.config;
-            document.getElementById('cfgTitle').value = c.title;
-            document.getElementById('cfgPrize').value = c.prize;
-            document.getElementById('cfgDrawDate').value = c.drawDate || '';
-            document.getElementById('cfgPrice').value = c.unitPrice;
-            document.getElementById('cfgGoal').value = c.goalAmount;
-            document.getElementById('cfgPixKey').value = c.pixKey || '';
-            document.getElementById('cfgPixReceiver').value = c.pixReceiver || '';
-            document.getElementById('cfgAdminEmail').value = c.adminEmail || '';
-
-            const c1 = (c.combos && c.combos[0]) || { qty: 0, price: 0 };
-            const c2 = (c.combos && c.combos[1]) || { qty: 0, price: 0 };
-            document.getElementById('cfgCombo1Qty').value = c1.qty || '';
-            document.getElementById('cfgCombo1Price').value = c1.price || '';
-            document.getElementById('cfgCombo2Qty').value = c2.qty || '';
-            document.getElementById('cfgCombo2Price').value = c2.price || '';
-
-            const presets = ['100', '500', '1000', '5000', '10000'];
-            const presetSelect = document.getElementById('cfgTotalPreset');
-            const customInput = document.getElementById('cfgTotalCustom');
-
-            if (presets.includes(String(c.totalNumbers))) {
-                presetSelect.value = String(c.totalNumbers);
-                customInput.classList.add('hidden');
-            } else {
-                presetSelect.value = 'custom';
-                customInput.classList.remove('hidden');
-                customInput.value = c.totalNumbers;
-            }
-
-            autoCalcGoalHint();
-        }
-
-        function handlePresetChange() {
-            const val = document.getElementById('cfgTotalPreset').value;
-            const customInput = document.getElementById('cfgTotalCustom');
-            if (val === 'custom') {
-                customInput.classList.remove('hidden');
-                customInput.focus();
-            } else {
-                customInput.classList.add('hidden');
-            }
-            autoCalcGoalHint();
-        }
-
-        function getSelectedTotalNumbers() {
-            const preset = document.getElementById('cfgTotalPreset').value;
-            if (preset === 'custom') {
-                return Math.max(10, Math.min(10000, parseInt(document.getElementById('cfgTotalCustom').value, 10) || 10000));
-            }
-            return parseInt(preset, 10);
-        }
-
-        function autoCalcGoalHint() {
-            const total = getSelectedTotalNumbers();
-            const price = parseFloat(document.getElementById('cfgPrice').value) || 0;
-            document.getElementById('goalHintText').textContent = `Capacidade máxima: ${formatCurrency(total * price)}`;
-        }
-
-        function syncGoalWithTotal() {
-            const total = getSelectedTotalNumbers();
-            const price = parseFloat(document.getElementById('cfgPrice').value) || 0;
-            document.getElementById('cfgGoal').value = (total * price).toFixed(2);
-        }
-
-        function saveSettings(e) {
-            e.preventDefault();
-            const newAdminEmail = normalizeEmail(document.getElementById('cfgAdminEmail').value);
-            if (!isValidEmail(newAdminEmail)) {
-                showToast('Informe um e-mail válido para o organizador.', 'error');
-                return;
-            }
-            const newTotal = getSelectedTotalNumbers();
-            const newPrice = parseFloat(document.getElementById('cfgPrice').value) || 5;
-            const newGoal = parseFloat(document.getElementById('cfgGoal').value) || (newTotal * newPrice);
-
-            const c1Qty = parseInt(document.getElementById('cfgCombo1Qty').value, 10) || 0;
-            const c1Price = parseFloat(document.getElementById('cfgCombo1Price').value) || 0;
-            const c2Qty = parseInt(document.getElementById('cfgCombo2Qty').value, 10) || 0;
-            const c2Price = parseFloat(document.getElementById('cfgCombo2Price').value) || 0;
-
-            const combos = [];
-            if (c1Qty > 0 && c1Price > 0) combos.push({ qty: c1Qty, price: c1Price });
-            if (c2Qty > 0 && c2Price > 0) combos.push({ qty: c2Qty, price: c2Price });
-
-            appState.config = {
-                title: document.getElementById('cfgTitle').value.trim(),
-                prize: document.getElementById('cfgPrize').value.trim(),
-                drawDate: document.getElementById('cfgDrawDate').value,
-                totalNumbers: newTotal,
-                unitPrice: newPrice,
-                goalAmount: newGoal,
-                pixKey: document.getElementById('cfgPixKey').value.trim(),
-                pixReceiver: document.getElementById('cfgPixReceiver').value.trim(),
-                adminEmail: newAdminEmail,
-                combos
-            };
-
-            saveState();
-            renderAll();
-            showToast('Configurações salvas com sucesso!', 'success');
-        }
-
-        function exportJSON() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup-rifa-tailandia-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON baixado com sucesso!', 'success');
-        }
-
-        function exportCSV() {
-            const rows = [['Pedido', 'Cota', 'Status', 'Comprador', 'E-mail', 'Telefone']];
-            for (let i = 0; i < appState.config.totalNumbers; i++) {
-                const t = appState.tickets[i];
-                if (!t) continue;
-                const statusPt = t.status === 'paid' ? 'Pago' : 'Reservado';
-                rows.push([
-                    t.orderId || '',
-                    formatTicketNumber(i),
-                    statusPt,
-                    `"${(t.name || '').replace(/"/g, '""')}"`,
-                    `"${(t.email || '').replace(/"/g, '""')}"`,
-                    `"${(t.phone || '').replace(/"/g, '""')}"`
-                ]);
-            }
-            const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `cotas-vendidas-tailandia-${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Planilha CSV exportada com sucesso!', 'success');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!imported.config || !imported.tickets) {
-                        throw new Error('Formato inválido');
-                    }
-                    appState = {
-                        config: {
-                            ...defaultState.config,
-                            ...imported.config,
-                            adminEmail: imported.config.adminEmail || appState.config.adminEmail || ''
-                        },
-                        tickets: imported.tickets,
-                        orders: imported.orders || [],
-                        drawHistory: imported.drawHistory || []
-                    };
-                    saveState();
-                    renderAll();
-                    showToast('Backup restaurado com sucesso!', 'success');
-                } catch (err) {
-                    showToast('Arquivo JSON inválido ou corrompido.', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function openResetConfirmModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeResetConfirmModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmResetRaffle() {
-            appState.tickets = {};
-            appState.orders = [];
-            appState.drawHistory = [];
-            saveState();
-            closeResetConfirmModal();
-            renderAll();
-            switchTab('comprar');
-            showToast('Cartela zerada! Pronta para uma nova campanha.', 'info');
-        }
-
-        function switchTab(tabName) {
-            // Modo comprador: só existem "Comprar" e "Meus Números"
-            if (!isAdmin()) {
-                switchBuyerTab(tabName === 'meus' ? 'meus' : 'comprar');
-                return;
-            }
-            document.getElementById('view-meus').classList.add('hidden');
-            ['comprar', 'pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
-                const view = document.getElementById(`view-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                if (t === tabName) {
-                    view.classList.remove('hidden');
-                    btn.classList.add(t === 'comprar' ? 'bg-thai-red' : 'bg-thai-blue', 'text-white', 'shadow');
-                    btn.classList.remove('text-slate-300');
-                } else {
-                    view.classList.add('hidden');
-                    btn.classList.remove('bg-thai-red', 'bg-thai-blue', 'text-white', 'shadow');
-                    btn.classList.add('text-slate-300');
-                }
-            });
-            if (tabName === 'sorteio') {
-                updateEligibleCount();
-            } else if (tabName === 'mapa') {
-                renderThousandTabs();
-                renderGrid();
-            }
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
         function showToast(message, type = 'info') {
@@ -2253,70 +1002,14 @@
                 error: 'fa-circle-exclamation',
                 info: 'fa-circle-info'
             };
-
             toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHTML(message)}</span>`;
-
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ==================== LOGIN POR E-MAIL / MODO COMPRADOR ====================
-        function normalizeEmail(v) {
-            return String(v || '').trim().toLowerCase();
-        }
-
-        function isValidEmail(v) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-        }
-
-        function isAdmin() {
-            return !!currentUser && currentUser.role === 'admin';
-        }
-
-        function resolveRole(email) {
-            const adminEmail = normalizeEmail(appState.config.adminEmail);
-            return adminEmail && adminEmail === email ? 'admin' : 'buyer';
-        }
-
-        function loadSession() {
-            try {
-                const raw = localStorage.getItem(SESSION_KEY);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                const email = normalizeEmail(parsed && parsed.email);
-                if (isValidEmail(email)) return { email, role: resolveRole(email) };
-            } catch (e) {}
-            return null;
-        }
-
-        function saveSession() {
-            try {
-                localStorage.setItem(SESSION_KEY, JSON.stringify({ email: currentUser.email }));
-            } catch (e) {}
-        }
-
-        function clearSession() {
-            try {
-                localStorage.removeItem(SESSION_KEY);
-            } catch (e) {}
+            }, 3400);
         }
 
         function showLoginError(msg) {
@@ -2329,59 +1022,143 @@
             document.getElementById('loginError').classList.add('hidden');
         }
 
-        function renderLoginInfo() {
-            const c = appState.config;
-            document.getElementById('loginTitle').textContent = c.title;
-            document.getElementById('loginMeta').textContent =
-                `Cota ${formatCurrency(c.unitPrice)} • Sorteio: ${formatDateBR(c.drawDate)}`;
-            document.getElementById('loginAdminBox').classList.toggle('hidden', !!normalizeEmail(c.adminEmail));
-        }
+        // ==================== AUTHENTICATION ====================
+        window.handleBuyerAnonymousLogin = async function () {
+            clearLoginError();
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                showLoginError("Não foi possível entrar como comprador. Verifique se o login Anônimo está ativado no Firebase.");
+            }
+        };
 
-        function handleLogin(e) {
+        window.handleAdminGoogleLogin = async function () {
+            clearLoginError();
+            try {
+                const provider = new GoogleAuthProvider();
+                const cred = await signInWithPopup(auth, provider);
+                if (normalizeEmail(cred.user.email) !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    showLoginError("Esta conta Google não tem permissão de administrador.");
+                }
+            } catch (err) {
+                showLoginError("Falha ao entrar com Google: " + (err.message || "verifique o domínio autorizado."));
+            }
+        };
+
+        window.handleAdminEmailPasswordLogin = async function (e) {
             e.preventDefault();
-            const email = normalizeEmail(document.getElementById('loginEmail').value);
-            if (!isValidEmail(email)) {
-                showLoginError('Digite um e-mail válido, por exemplo nome@exemplo.com.');
+            clearLoginError();
+            const email = normalizeEmail(document.getElementById('adminAuthEmail').value);
+            const pass = document.getElementById('adminAuthPassword').value;
+            if (email !== ADMIN_EMAIL) {
+                showLoginError("Apenas o e-mail do organizador pode acessar o painel administrativo.");
                 return;
             }
-            startSession(email);
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (err) {
+                showLoginError("E-mail ou senha inválidos.");
+            }
+        };
+
+        window.logout = async function () {
+            cleanupFirestoreListeners();
+            try {
+                await signOut(auth);
+            } catch (e) {}
+            authUser = null;
+            currentRole = null;
+            appState.orders = [];
+            document.body.classList.add('auth-locked');
+            document.getElementById('loginScreen').style.display = '';
+            document.getElementById('userBar').style.display = 'none';
+        };
+
+        function cleanupFirestoreListeners() {
+            [unsubConfig, unsubTickets, unsubOrders, unsubDraw].forEach(fn => {
+                if (typeof fn === 'function') fn();
+            });
+            unsubConfig = unsubTickets = unsubOrders = unsubDraw = null;
         }
 
-        // Primeiro acesso: enquanto não existe organizador, o e-mail digitado vira o administrador
-        function handleAdminSetup() {
-            const email = normalizeEmail(document.getElementById('loginEmail').value);
-            if (!isValidEmail(email)) {
-                showLoginError('Digite o e-mail do organizador no campo acima e clique novamente.');
+        function setupFirestoreListeners() {
+            cleanupFirestoreListeners();
+
+            unsubConfig = onSnapshot(doc(db, "config", "main"), (snap) => {
+                if (snap.exists()) {
+                    appState.config = { ...defaultConfig, ...snap.data(), adminEmail: ADMIN_EMAIL };
+                } else {
+                    appState.config = { ...defaultConfig };
+                }
+                renderLoginInfo();
+                renderAll();
+            });
+
+            unsubTickets = onSnapshot(collection(db, "tickets"), (snap) => {
+                const map = {};
+                snap.forEach((d) => {
+                    const data = d.data();
+                    const num = typeof data.number === 'number' ? data.number : parseInt(d.id, 10);
+                    if (!Number.isNaN(num)) {
+                        map[num] = data;
+                    }
+                });
+                appState.tickets = map;
+                renderAll();
+            });
+
+            if (isAdmin()) {
+                const qOrders = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+                unsubOrders = onSnapshot(qOrders, (snap) => {
+                    appState.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderAll();
+                });
+            } else if (authUser) {
+                const qMyOrders = query(collection(db, "orders"), where("buyerUid", "==", authUser.uid));
+                unsubOrders = onSnapshot(qMyOrders, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+                    appState.orders = list;
+                    renderAll();
+                });
+            }
+
+            const qDraw = query(collection(db, "drawHistory"), orderBy("createdAt", "desc"));
+            unsubDraw = onSnapshot(qDraw, (snap) => {
+                appState.drawHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (isAdmin()) renderWinnersHistory();
+            });
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                authUser = null;
+                currentRole = null;
+                cleanupFirestoreListeners();
+                document.body.classList.add('auth-locked');
+                document.getElementById('loginScreen').style.display = '';
+                document.getElementById('userBar').style.display = 'none';
+                renderLoginInfo();
                 return;
             }
-            if (normalizeEmail(appState.config.adminEmail)) {
-                showLoginError('Já existe um organizador cadastrado. Entre com o e-mail dele.');
-                return;
-            }
-            appState.config.adminEmail = email;
-            saveState();
-            startSession(email);
-            showToast('Você é o organizador desta rifa. O e-mail pode ser alterado em Config.', 'success');
-        }
 
-        function startSession(email) {
-            currentUser = { email, role: resolveRole(email) };
-            saveSession();
-            enterApp();
-        }
+            authUser = user;
+            const userEmail = normalizeEmail(user.email);
+            currentRole = (!user.isAnonymous && userEmail === ADMIN_EMAIL) ? 'admin' : 'buyer';
 
-        function enterApp() {
             document.getElementById('loginScreen').style.display = 'none';
             document.body.classList.remove('auth-locked');
             applyRole();
+            setupFirestoreListeners();
             renderAll();
+
             if (isAdmin()) {
                 switchTab('comprar');
             } else {
-                switchBuyerTab(getMyOrders().length > 0 ? 'meus' : 'comprar');
+                switchBuyerTab('comprar');
             }
-            window.scrollTo(0, 0);
-        }
+        });
 
         function applyRole() {
             const admin = isAdmin();
@@ -2392,157 +1169,529 @@
                 el.style.display = admin ? 'none' : '';
             });
 
-            document.getElementById('userBar').style.display = currentUser ? '' : 'none';
+            document.getElementById('userBar').style.display = authUser ? '' : 'none';
             document.getElementById('userRoleBadge').textContent = admin ? 'Organizador' : 'Comprador';
             const emailLabel = document.getElementById('userEmailLabel');
-            emailLabel.textContent = currentUser ? currentUser.email : '';
-            emailLabel.title = currentUser ? currentUser.email : '';
+            emailLabel.textContent = admin ? authUser.email : `Sessão #${authUser.uid.slice(0, 6)}`;
             document.getElementById('kpiHeading').textContent = admin ? 'Painel de Arrecadação' : 'Sobre a Rifa';
 
             if (!admin) {
-                // Remove do DOM os dados gerais dos outros compradores
                 ['ordersListContainer', 'numbersGrid', 'recentOrdersFeed', 'winnersHistoryList', 'thousandTabsContainer']
                     .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
             }
         }
 
-        function logout() {
-            closeOrderReceiptModal();
-            closeAuditModal();
-            closeResetConfirmModal();
-            currentUser = null;
-            clearSession();
-            ['buyName', 'buyPhone', 'buyNotes', 'buyEmail', 'loginEmail', 'ordersSearchInput', 'searchInput']
-                .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            applyRole();
-            renderLoginInfo();
-            clearLoginError();
-            document.body.classList.add('auth-locked');
-            document.getElementById('loginScreen').style.display = '';
-            window.scrollTo(0, 0);
+        function renderLoginInfo() {
+            const c = appState.config;
+            document.getElementById('loginTitle').textContent = c.title;
+            document.getElementById('loginMeta').textContent = `Cota ${formatCurrency(c.unitPrice)} • Sorteio: ${formatDateBR(c.drawDate)}`;
         }
 
-        function getMyOrders() {
-            if (!currentUser) return [];
-            return appState.orders.filter(o => normalizeEmail(o.email) === currentUser.email);
+        // ==================== COMPRA COM TRANSAÇÃO NO FIRESTORE ====================
+        function calculateOrderTotal(qty) {
+            const unit = Number(appState.config.unitPrice) || 5;
+            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
+            const exactCombo = combos.find(c => Number(c.qty) === Number(qty));
+            if (exactCombo) {
+                const regular = qty * unit;
+                return { total: exactCombo.price, isPromo: true, savings: Math.max(0, regular - exactCombo.price) };
+            }
+            return { total: qty * unit, isPromo: false, savings: 0 };
         }
 
-        function prefillBuyerForm() {
-            if (!currentUser || isAdmin()) return;
-            const last = getMyOrders()[0];
-            if (!last) return;
-            const nameEl = document.getElementById('buyName');
-            const phoneEl = document.getElementById('buyPhone');
-            if (!nameEl.value) nameEl.value = last.name || '';
-            if (!phoneEl.value) phoneEl.value = last.phone || '';
+        window.getPurchaseQty = function () {
+            return Math.max(1, parseInt(document.getElementById('purchaseQtyInput').value, 10) || 1);
+        };
+
+        window.setPurchaseQty = function (val) {
+            const maxAvail = Math.max(1, getAvailableCount());
+            const clamped = Math.max(1, Math.min(maxAvail, val));
+            document.getElementById('purchaseQtyInput').value = clamped;
+            window.updatePurchaseSummary();
+        };
+
+        window.adjustPurchaseQty = function (delta) {
+            const current = window.getPurchaseQty();
+            if (current === 1 && delta > 1) window.setPurchaseQty(delta);
+            else window.setPurchaseQty(current + delta);
+        };
+
+        window.updatePurchaseSummary = function () {
+            const qty = window.getPurchaseQty();
+            const { total, isPromo, savings } = calculateOrderTotal(qty);
+            document.getElementById('purchaseTotalDisplay').textContent = formatCurrency(total);
+            const badge = document.getElementById('purchaseDiscountBadge');
+            if (isPromo && savings > 0) {
+                badge.textContent = `🔥 Combo Promocional! Economia de ${formatCurrency(savings)}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        };
+
+        function getAvailableCount() {
+            const total = appState.config.totalNumbers || 10000;
+            const occupied = Object.keys(appState.tickets).length;
+            return Math.max(0, total - occupied);
         }
 
-        function switchBuyerTab(name) {
-            ['pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
-            });
-            document.getElementById('view-comprar').classList.toggle('hidden', name !== 'comprar');
-            document.getElementById('view-meus').classList.toggle('hidden', name !== 'meus');
-
-            const active = ['bg-thai-red', 'text-white', 'shadow'];
-            const inactive = ['text-slate-300', 'hover:text-white'];
-            [['comprar', 'tab-b-comprar'], ['meus', 'tab-b-meus']].forEach(([tab, btnId]) => {
-                const btn = document.getElementById(btnId);
-                if (tab === name) {
-                    btn.classList.add(...active);
-                    btn.classList.remove(...inactive);
-                } else {
-                    btn.classList.remove(...active);
-                    btn.classList.add(...inactive);
-                }
-            });
-
-            if (name === 'meus') renderMyOrders();
-        }
-
-        function renderMyOrders() {
-            const orders = getMyOrders();
-            const totalCotas = orders.reduce((sum, o) => sum + o.numbers.length, 0);
-            const paidCotas = orders.filter(o => o.status === 'paid').reduce((sum, o) => sum + o.numbers.length, 0);
-            const reservedCotas = totalCotas - paidCotas;
-
-            document.getElementById('navMyCount').textContent = totalCotas;
-            document.getElementById('myTotalCount').textContent = totalCotas;
-            document.getElementById('myPaidCount').textContent = paidCotas;
-            document.getElementById('myReservedCount').textContent = reservedCotas;
-            document.getElementById('myEmailInline').textContent = currentUser ? currentUser.email : '';
-
-            const list = document.getElementById('myOrdersList');
-            if (orders.length === 0) {
-                list.innerHTML = `
-                    <div class="py-12 text-center text-slate-400 space-y-3">
-                        <i class="fa-solid fa-ticket text-4xl opacity-40"></i>
-                        <p class="font-medium text-sm">Você ainda não comprou nenhum número.</p>
-                        <button type="button" onclick="switchBuyerTab('comprar')" class="px-4 py-2.5 rounded-xl bg-thai-red hover:bg-red-700 text-white font-bold text-xs shadow transition">
-                            Comprar meus primeiros números
-                        </button>
-                    </div>`;
+        window.processRandomPurchase = async function (e) {
+            e.preventDefault();
+            if (!authUser) {
+                showToast("Faça login para reservar cotas.", "error");
                 return;
             }
 
-            list.innerHTML = orders.map(o => {
-                const isPaid = o.status === 'paid';
-                const badge = isPaid
-                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🔵 Pago</span>'
-                    : '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🟡 Aguardando PIX</span>';
-                const chipClass = isPaid
-                    ? 'bg-thai-blue text-thai-gold border-blue-700'
-                    : 'bg-amber-50 text-amber-900 border-amber-300';
-                const chips = o.numbers.map(n =>
-                    `<span class="px-2.5 py-1 rounded-lg border font-display font-bold text-sm tracking-wider ${chipClass}">${formatTicketNumber(n)}</span>`
-                ).join('');
-                const when = new Date(o.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-                const actionLabel = isPaid ? 'Ver comprovante' : 'Ver como pagar';
+            const qty = window.getPurchaseQty();
+            const name = document.getElementById('buyName').value.trim();
+            const phone = document.getElementById('buyPhone').value.trim();
+            const notes = document.getElementById('buyNotes').value.trim();
+            const status = isAdmin() ? document.getElementById('buyStatus').value : 'reserved';
+            const email = isAdmin() ? normalizeEmail(document.getElementById('buyEmail').value) : '';
 
-                return `
-                    <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                ${badge}
-                                <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${o.numbers.length} cota(s) • ${formatCurrency(o.totalAmount)}</span>
-                            </div>
-                            <span class="text-[11px] text-slate-400">${escapeHTML(o.id)} • ${when}</span>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">${chips}</div>
-                        <button type="button" onclick="viewOrderReceiptById('${o.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-                            <i class="fa-solid ${isPaid ? 'fa-receipt' : 'fa-qrcode'} text-thai-blue"></i> ${actionLabel}
-                        </button>
-                    </div>`;
-            }).join('');
-        }
+            if (!name || !phone) {
+                showToast("Preencha o nome e o WhatsApp do participante.", "error");
+                return;
+            }
 
-        function bootPlatform() {
-            if (window.__raffleBooted) return;
-            window.__raffleBooted = true;
+            const btn = document.getElementById('btnConfirmRandomPurchase');
+            btn.disabled = true;
+
             try {
-                if (!appState || !appState.config) {
-                    appState = JSON.parse(JSON.stringify(defaultState));
-                }
-                renderLoginInfo();
-                const session = loadSession();
-                if (session) {
-                    currentUser = session;
-                    enterApp();
+                const totalNumbers = appState.config.totalNumbers || 10000;
+                const { total } = calculateOrderTotal(qty);
+                const orderId = 'PED-' + Date.now().toString(36).toUpperCase();
+                const createdAt = new Date().toISOString();
+
+                const createdOrder = await runTransaction(db, async (transaction) => {
+                    // Verifica candidatos aleatórios dentro da transação
+                    const chosen = [];
+                    const tried = new Set();
+                    const maxAttempts = Math.min(totalNumbers * 3, qty * 40 + 200);
+
+                    let attempts = 0;
+                    while (chosen.length < qty && attempts < maxAttempts) {
+                        attempts++;
+                        const candidate = Math.floor(Math.random() * totalNumbers);
+                        if (tried.has(candidate)) continue;
+                        tried.add(candidate);
+
+                        const tRef = doc(db, "tickets", ticketDocId(candidate));
+                        const tSnap = await transaction.get(tRef);
+                        if (!tSnap.exists()) {
+                            chosen.push(candidate);
+                        }
+                    }
+
+                    // Se necessário, varre números restantes livres
+                    if (chosen.length < qty) {
+                        for (let n = 0; n < totalNumbers && chosen.length < qty; n++) {
+                            if (chosen.includes(n)) continue;
+                            const tRef = doc(db, "tickets", ticketDocId(n));
+                            const tSnap = await transaction.get(tRef);
+                            if (!tSnap.exists()) {
+                                chosen.push(n);
+                            }
+                        }
+                    }
+
+                    if (chosen.length < qty) {
+                        throw new Error("NO_ENOUGH_TICKETS");
+                    }
+
+                    chosen.sort((a, b) => a - b);
+
+                    const orderDoc = {
+                        id: orderId,
+                        buyerUid: authUser.uid,
+                        name,
+                        phone,
+                        email,
+                        notes,
+                        status,
+                        numbers: chosen,
+                        totalAmount: total,
+                        createdAt
+                    };
+
+                    const orderRef = doc(db, "orders", orderId);
+                    transaction.set(orderRef, orderDoc);
+
+                    chosen.forEach((num) => {
+                        const tRef = doc(db, "tickets", ticketDocId(num));
+                        transaction.set(tRef, {
+                            number: num,
+                            orderId,
+                            buyerUid: authUser.uid,
+                            status,
+                            name,
+                            phone,
+                            email,
+                            createdAt
+                        });
+                    });
+
+                    return orderDoc;
+                });
+
+                document.getElementById('buyName').value = '';
+                document.getElementById('buyPhone').value = '';
+                document.getElementById('buyNotes').value = '';
+                const buyEmailEl = document.getElementById('buyEmail');
+                if (buyEmailEl) buyEmailEl.value = '';
+
+                openOrderReceiptModal(createdOrder);
+                showToast(`${qty} cota(s) reservada(s) com segurança!`, "success");
+            } catch (err) {
+                if (err.message === "NO_ENOUGH_TICKETS") {
+                    showToast("Não há cotas livres suficientes para essa quantidade.", "error");
                 } else {
-                    document.body.classList.add('auth-locked');
-                    document.getElementById('loginScreen').style.display = '';
+                    console.error(err);
+                    showToast("Erro ao reservar cotas no banco de dados. Tente novamente.", "error");
                 }
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // ==================== AÇÕES DO ADMINISTRADOR ====================
+        window.markOrderPaid = async function (orderId) {
+            if (!isAdmin()) return;
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+            try {
+                const batch = writeBatch(db);
+                batch.update(doc(db, "orders", orderId), { status: "paid" });
+                (order.numbers || []).forEach(num => {
+                    batch.update(doc(db, "tickets", ticketDocId(num)), { status: "paid" });
+                });
+                await batch.commit();
+                showToast(`Pagamento confirmado para ${order.name}!`, "success");
             } catch (e) {
-                console.error('Erro na inicialização:', e);
+                showToast("Erro ao confirmar pagamento.", "error");
+            }
+        };
+
+        window.cancelOrderById = async function (orderId) {
+            if (!isAdmin()) return;
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+            try {
+                const batch = writeBatch(db);
+                batch.delete(doc(db, "orders", orderId));
+                (order.numbers || []).forEach(num => {
+                    batch.delete(doc(db, "tickets", ticketDocId(num)));
+                });
+                await batch.commit();
+                showToast(`Pedido de ${order.name} cancelado e cotas liberadas.`, "info");
+            } catch (e) {
+                showToast("Erro ao cancelar pedido.", "error");
+            }
+        };
+
+        window.saveSettings = async function (e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+
+            const newTotal = getSelectedTotalNumbers();
+            const newPrice = parseFloat(document.getElementById('cfgPrice').value) || 5;
+            const newGoal = parseFloat(document.getElementById('cfgGoal').value) || (newTotal * newPrice);
+
+            const c1Qty = parseInt(document.getElementById('cfgCombo1Qty').value, 10) || 0;
+            const c1Price = parseFloat(document.getElementById('cfgCombo1Price').value) || 0;
+            const c2Qty = parseInt(document.getElementById('cfgCombo2Qty').value, 10) || 0;
+            const c2Price = parseFloat(document.getElementById('cfgCombo2Price').value) || 0;
+
+            const combos = [];
+            if (c1Qty > 0 && c1Price > 0) combos.push({ qty: c1Qty, price: c1Price });
+            if (c2Qty > 0 && c2Price > 0) combos.push({ qty: c2Qty, price: c2Price });
+
+            const newConfig = {
+                title: document.getElementById('cfgTitle').value.trim(),
+                prize: document.getElementById('cfgPrize').value.trim(),
+                drawDate: document.getElementById('cfgDrawDate').value,
+                totalNumbers: newTotal,
+                unitPrice: newPrice,
+                goalAmount: newGoal,
+                pixKey: document.getElementById('cfgPixKey').value.trim(),
+                pixReceiver: document.getElementById('cfgPixReceiver').value.trim(),
+                adminEmail: ADMIN_EMAIL,
+                combos
+            };
+
+            try {
+                await setDoc(doc(db, "config", "main"), newConfig, { merge: true });
+                showToast("Configurações salvas no Firestore!", "success");
+            } catch (err) {
+                showToast("Erro ao salvar configurações.", "error");
+            }
+        };
+
+        // Importar backup JSON antigo (localStorage) para o Firestore (somente Admin)
+        window.importJSONToFirestore = async function (event) {
+            if (!isAdmin()) {
+                showToast("Apenas o administrador pode importar backup.", "error");
+                return;
+            }
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object') throw new Error("JSON inválido");
+
+                    if (imported.config) {
+                        const mergedCfg = { ...defaultConfig, ...imported.config, adminEmail: ADMIN_EMAIL };
+                        await setDoc(doc(db, "config", "main"), mergedCfg, { merge: true });
+                    }
+
+                    const orders = Array.isArray(imported.orders) ? imported.orders : [];
+                    const ticketsObj = imported.tickets && typeof imported.tickets === 'object' ? imported.tickets : {};
+
+                    for (const ord of orders) {
+                        if (!ord || !ord.id) continue;
+                        const safeOrder = {
+                            id: String(ord.id),
+                            buyerUid: ord.buyerUid || authUser.uid,
+                            name: String(ord.name || ''),
+                            phone: String(ord.phone || ''),
+                            email: String(ord.email || ''),
+                            notes: String(ord.notes || ''),
+                            status: ord.status === 'paid' ? 'paid' : 'reserved',
+                            numbers: Array.isArray(ord.numbers) ? ord.numbers.map(n => Number(n)) : [],
+                            totalAmount: Number(ord.totalAmount || 0),
+                            createdAt: ord.createdAt || new Date().toISOString()
+                        };
+                        await setDoc(doc(db, "orders", safeOrder.id), safeOrder, { merge: true });
+
+                        for (const num of safeOrder.numbers) {
+                            const tInfo = ticketsObj[num] || ticketsObj[String(num)] || {};
+                            await setDoc(doc(db, "tickets", ticketDocId(num)), {
+                                number: Number(num),
+                                orderId: safeOrder.id,
+                                buyerUid: safeOrder.buyerUid,
+                                status: tInfo.status === 'paid' || safeOrder.status === 'paid' ? 'paid' : 'reserved',
+                                name: tInfo.name || safeOrder.name,
+                                phone: tInfo.phone || safeOrder.phone,
+                                email: tInfo.email || safeOrder.email,
+                                createdAt: safeOrder.createdAt
+                            }, { merge: true });
+                        }
+                    }
+
+                    const history = Array.isArray(imported.drawHistory) ? imported.drawHistory : [];
+                    for (const h of history) {
+                        const docId = String(h.id || Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                        await setDoc(doc(db, "drawHistory", docId), {
+                            ...h,
+                            createdAt: h.createdAt || new Date().toISOString()
+                        }, { merge: true });
+                    }
+
+                    showToast("Backup enviado para o Firestore com sucesso!", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("Arquivo JSON inválido ou erro ao enviar ao Firestore.", "error");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        // ==================== RENDERIZAÇÃO & DEMAIS FUNÇÕES ====================
+        function renderAll() {
+            renderHeaderAndKPIs();
+            renderPromoCombos();
+            window.updatePurchaseSummary();
+            if (isAdmin()) {
+                renderRecentOrdersFeed();
+                renderBuyerShareBox();
+                renderOrdersList();
+                renderThousandTabs();
+                renderGrid();
+                populateSettingsForm();
+                window.updateEligibleCount();
+                renderWinnersHistory();
+            } else if (authUser) {
+                renderMyOrders();
             }
         }
 
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            setTimeout(bootPlatform, 0);
-        } else {
-            window.addEventListener('DOMContentLoaded', bootPlatform);
-            window.addEventListener('load', bootPlatform);
+        function renderHeaderAndKPIs() {
+            const { title, prize, drawDate, totalNumbers, unitPrice, goalAmount } = appState.config;
+            const total = totalNumbers || 10000;
+            const maxLabel = formatTicketNumber(total - 1);
+            const minLabel = formatTicketNumber(0);
+
+            document.getElementById('headerTitle').textContent = title;
+            document.getElementById('bannerPrizeDesc').innerHTML = `<i class="fa-solid fa-gift text-thai-red mr-1.5"></i> ${escapeHTML(prize)}`;
+            document.getElementById('headerDrawDate').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatDateBR(drawDate)}`;
+            document.getElementById('kpiUnitPrice').textContent = formatCurrency(unitPrice);
+            document.getElementById('kpiTotalNumbers').textContent = total.toLocaleString('pt-BR');
+            document.getElementById('kpiRangeLabel').textContent = `${minLabel} a ${maxLabel}`;
+            document.getElementById('infoRangeText').textContent = `${minLabel} a ${maxLabel}`;
+
+            let paidCount = 0;
+            let reservedCount = 0;
+            Object.values(appState.tickets).forEach(t => {
+                if (t && t.status === 'paid') paidCount++;
+                else if (t && t.status === 'reserved') reservedCount++;
+            });
+            const availableCount = Math.max(0, total - paidCount - reservedCount);
+
+            let paidAmount = 0;
+            let reservedAmount = 0;
+            appState.orders.forEach(o => {
+                if (o.status === 'paid') paidAmount += Number(o.totalAmount || 0);
+                else if (o.status === 'reserved') reservedAmount += Number(o.totalAmount || 0);
+            });
+
+            const goal = Number(goalAmount) || (total * unitPrice);
+            const remaining = Math.max(0, goal - paidAmount);
+            const paidPct = goal > 0 ? Math.min(100, (paidAmount / goal) * 100) : 0;
+            const reservedPct = goal > 0 ? Math.min(100 - paidPct, (reservedAmount / goal) * 100) : 0;
+
+            document.getElementById('kpiPaidAmount').textContent = formatCurrency(paidAmount);
+            document.getElementById('kpiPaidCount').textContent = `${paidCount.toLocaleString('pt-BR')} cotas pagas`;
+            document.getElementById('kpiReservedAmount').textContent = formatCurrency(reservedAmount);
+            document.getElementById('kpiReservedCount').textContent = `${reservedCount.toLocaleString('pt-BR')} cotas reservadas`;
+            document.getElementById('kpiRemainingAmount').textContent = formatCurrency(remaining);
+            document.getElementById('kpiAvailableCount').textContent = `${availableCount.toLocaleString('pt-BR')} disponíveis`;
+            document.getElementById('kpiGoalAmount').textContent = formatCurrency(goal);
+            document.getElementById('kpiGoalPercent').textContent = `${paidPct.toFixed(1)}% concluído (pago)`;
+            document.getElementById('barPaid').style.width = `${paidPct}%`;
+            document.getElementById('barReserved').style.width = `${reservedPct}%`;
+            document.getElementById('progressSummaryText').textContent = `${paidPct.toFixed(1)}% Pago • ${reservedPct.toFixed(1)}% Reservado`;
+
+            document.getElementById('count-all').textContent = total.toLocaleString('pt-BR');
+            document.getElementById('count-available').textContent = availableCount.toLocaleString('pt-BR');
+            document.getElementById('count-reserved').textContent = reservedCount.toLocaleString('pt-BR');
+            document.getElementById('count-paid').textContent = paidCount.toLocaleString('pt-BR');
         }
-    </script>
-</body>
-</html>
+
+        function renderPromoCombos() {
+            const card = document.getElementById('promoCombosCard');
+            const list = document.getElementById('promoCombosList');
+            const combos = (appState.config.combos || []).filter(c => c.qty > 0 && c.price > 0);
+            if (!combos.length) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            list.innerHTML = combos.map(c => `
+                <button type="button" onclick="setPurchaseQty(${c.qty})" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+                    <div class="font-display text-lg font-bold text-thai-gold">${c.qty} Cotas</div>
+                    <div class="text-sm font-bold text-white">${formatCurrency(c.price)}</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${formatCurrency(c.price / c.qty)} cada</div>
+                </button>
+            `).join('');
+        }
+
+        function renderRecentOrdersFeed() {
+            const feed = document.getElementById('recentOrdersFeed');
+            const recent = appState.orders.slice(0, 4);
+            if (!recent.length) {
+                feed.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma participação registrada ainda.</p>`;
+                return;
+            }
+            feed.innerHTML = recent.map(o => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="min-w-0 pr-2">
+                        <div class="font-bold text-slate-800 truncate">${escapeHTML(o.name)}</div>
+                        <div class="text-[11px] text-slate-500">${(o.numbers || []).length} cota(s) • ${formatCurrency(o.totalAmount)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${o.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                        ${o.status === 'paid' ? 'Pago' : 'PIX'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        window.setOrderFilter = function (filter) {
+            currentOrderFilter = filter;
+            renderOrdersList();
+        };
+
+        window.renderOrdersList = function () {
+            if (!isAdmin()) return;
+            const container = document.getElementById('ordersListContainer');
+            const queryText = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+
+            document.getElementById('navOrdersCount').textContent = appState.orders.length;
+            document.getElementById('ocount-all').textContent = appState.orders.length;
+            document.getElementById('ocount-reserved').textContent = appState.orders.filter(o => o.status === 'reserved').length;
+            document.getElementById('ocount-paid').textContent = appState.orders.filter(o => o.status === 'paid').length;
+
+            const filtered = appState.orders.filter(order => {
+                if (currentOrderFilter !== 'all' && order.status !== currentOrderFilter) return false;
+                if (!queryText) return true;
+                return (order.name || '').toLowerCase().includes(queryText) ||
+                    (order.phone || '').toLowerCase().includes(queryText) ||
+                    (order.numbers || []).some(n => formatTicketNumber(n).includes(queryText) || String(n) === queryText);
+            });
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400 text-sm">Nenhum pedido encontrado.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(order => {
+                const isPaid = order.status === 'paid';
+                const nums = order.numbers || [];
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    ${isPaid ? '🔵 Pago' : '🟡 Pendente PIX'}
+                                </span>
+                                <span class="font-bold text-base text-slate-800">${escapeHTML(order.name)}</span>
+                                <span class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${escapeHTML(order.phone)}</span>
+                                <span class="text-xs font-bold text-thai-blue bg-blue-50 px-2 py-0.5 rounded-md">${nums.length} cota(s) • ${formatCurrency(order.totalAmount)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                ${nums.slice(0, 18).map(n => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-display font-bold text-xs text-slate-700">${formatTicketNumber(n)}</span>`).join('')}
+                                ${nums.length > 18 ? `<span class="px-2 py-0.5 rounded bg-thai-blue text-white font-bold text-xs">+${nums.length - 18} cotas</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            ${!isPaid ? `<button onclick="markOrderPaid('${order.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-solid fa-check"></i> Confirmar PIX</button>` : ''}
+                            <button onclick="viewOrderReceiptById('${order.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"><i class="fa-brands fa-whatsapp text-emerald-600"></i> Ver / Enviar</button>
+                            <button onclick="cancelOrderById('${order.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        function renderThousandTabs() {
+            const container = document.getElementById('thousandTabsContainer');
+            const total = appState.config.totalNumbers || 10000;
+            const numPages = Math.ceil(total / 1000);
+            let html = '';
+            for (let p = 0; p < numPages; p++) {
+                const start = p * 1000;
+                const end = Math.min(total - 1, (p + 1) * 1000 - 1);
+                const active = p === currentThousandPage;
+                html += `<button type="button" onclick="selectThousandPage(${p})" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${active ? 'bg-thai-blue text-white' : 'bg-slate-100 text-slate-600'}">${formatTicketNumber(start)} - ${formatTicketNumber(end)}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        window.selectThousandPage = function (pageIdx) {
+            currentThousandPage = pageIdx;
+            renderThousandTabs();
+            renderGrid();
+        };
+
+        window.setFilter = function (filter) {
+            currentFilter = filter;
+            renderGrid();
+        };
+
+        window.handleMapSearch = function () {
+            renderGrid();
+        };
