@@ -872,8 +872,29 @@
         </div>
     </footer>
 
+    <script>
+        // Garante que nenhum botão dê ReferenceError enquanto o módulo do Firebase carrega
+        window.handleBuyerAnonymousLogin = function () {
+            if (window.__fbLoginAnon) return window.__fbLoginAnon();
+            alert("Aguarde 1 segundo enquanto o sistema conecta ao Firebase e clique novamente.");
+        };
+        window.handleAdminGoogleLogin = function () {
+            if (window.__fbLoginGoogle) return window.__fbLoginGoogle();
+            alert("Aguarde 1 segundo enquanto o sistema conecta ao Firebase e clique novamente.");
+        };
+        window.handleAdminEmailPasswordLogin = function (e) {
+            e.preventDefault();
+            if (window.__fbLoginEmail) return window.__fbLoginEmail(e);
+            alert("Aguarde 1 segundo enquanto o sistema conecta ao Firebase e clique novamente.");
+        };
+        window.clearLoginError = function () {
+            const el = document.getElementById('loginError');
+            if (el) el.classList.add('hidden');
+        };
+    </script>
+
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import {
             getAuth,
             onAuthStateChanged,
@@ -882,13 +903,11 @@
             GoogleAuthProvider,
             signInWithEmailAndPassword,
             signOut
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
             getFirestore,
             doc,
             setDoc,
-            updateDoc,
-            deleteDoc,
             onSnapshot,
             collection,
             query,
@@ -897,7 +916,7 @@
             runTransaction,
             getDocs,
             writeBatch
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const ADMIN_EMAIL = "yad.nft@gmail.com";
 
@@ -933,7 +952,7 @@
 
         let appState = {
             config: { ...defaultConfig },
-            tickets: {},      // chave: número inteiro (0..9999)
+            tickets: {},
             orders: [],
             drawHistory: []
         };
@@ -944,7 +963,7 @@
         let activeReceiptOrder = null;
         let isDrawing = false;
         let authUser = null;
-        let currentRole = null; // 'admin' | 'buyer' | null
+        let currentRole = null;
         let unsubConfig = null;
         let unsubTickets = null;
         let unsubOrders = null;
@@ -1018,22 +1037,23 @@
             el.classList.remove('hidden');
         }
 
-        function clearLoginError() {
-            document.getElementById('loginError').classList.add('hidden');
-        }
-
         // ==================== AUTHENTICATION ====================
-        window.handleBuyerAnonymousLogin = async function () {
-            clearLoginError();
+        window.__fbLoginAnon = async function () {
+            window.clearLoginError();
+            const btn = document.getElementById('btnBuyerAnonLogin');
+            if (btn) btn.disabled = true;
             try {
                 await signInAnonymously(auth);
             } catch (err) {
-                showLoginError("Não foi possível entrar como comprador. Verifique se o login Anônimo está ativado no Firebase.");
+                console.error("Erro signInAnonymously:", err);
+                showLoginError("Não foi possível entrar: " + (err.code || err.message || "ative o login Anônimo no Firebase."));
+            } finally {
+                if (btn) btn.disabled = false;
             }
         };
 
-        window.handleAdminGoogleLogin = async function () {
-            clearLoginError();
+        window.__fbLoginGoogle = async function () {
+            window.clearLoginError();
             try {
                 const provider = new GoogleAuthProvider();
                 const cred = await signInWithPopup(auth, provider);
@@ -1042,13 +1062,14 @@
                     showLoginError("Esta conta Google não tem permissão de administrador.");
                 }
             } catch (err) {
-                showLoginError("Falha ao entrar com Google: " + (err.message || "verifique o domínio autorizado."));
+                console.error("Erro Google login:", err);
+                showLoginError("Falha ao entrar com Google: " + (err.code || err.message));
             }
         };
 
-        window.handleAdminEmailPasswordLogin = async function (e) {
+        window.__fbLoginEmail = async function (e) {
             e.preventDefault();
-            clearLoginError();
+            window.clearLoginError();
             const email = normalizeEmail(document.getElementById('adminAuthEmail').value);
             const pass = document.getElementById('adminAuthPassword').value;
             if (email !== ADMIN_EMAIL) {
@@ -1058,7 +1079,8 @@
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (err) {
-                showLoginError("E-mail ou senha inválidos.");
+                console.error("Erro Email/Senha:", err);
+                showLoginError("E-mail ou senha inválidos (" + (err.code || "") + ").");
             }
         };
 
@@ -1093,7 +1115,7 @@
                 }
                 renderLoginInfo();
                 renderAll();
-            });
+            }, (err) => console.warn("Config listener:", err.code));
 
             unsubTickets = onSnapshot(collection(db, "tickets"), (snap) => {
                 const map = {};
@@ -1106,14 +1128,14 @@
                 });
                 appState.tickets = map;
                 renderAll();
-            });
+            }, (err) => console.warn("Tickets listener:", err.code));
 
             if (isAdmin()) {
                 const qOrders = query(collection(db, "orders"), orderBy("createdAt", "desc"));
                 unsubOrders = onSnapshot(qOrders, (snap) => {
                     appState.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     renderAll();
-                });
+                }, (err) => console.warn("Orders admin listener:", err.code));
             } else if (authUser) {
                 const qMyOrders = query(collection(db, "orders"), where("buyerUid", "==", authUser.uid));
                 unsubOrders = onSnapshot(qMyOrders, (snap) => {
@@ -1121,14 +1143,14 @@
                     list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
                     appState.orders = list;
                     renderAll();
-                });
+                }, (err) => console.warn("Orders buyer listener:", err.code));
             }
 
             const qDraw = query(collection(db, "drawHistory"), orderBy("createdAt", "desc"));
             unsubDraw = onSnapshot(qDraw, (snap) => {
                 appState.drawHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 if (isAdmin()) renderWinnersHistory();
-            });
+            }, (err) => console.warn("Draw listener:", err.code));
         }
 
         onAuthStateChanged(auth, (user) => {
@@ -1154,9 +1176,9 @@
             renderAll();
 
             if (isAdmin()) {
-                switchTab('comprar');
+                window.switchTab('comprar');
             } else {
-                switchBuyerTab('comprar');
+                window.switchBuyerTab('comprar');
             }
         });
 
@@ -1264,7 +1286,6 @@
                 const createdAt = new Date().toISOString();
 
                 const createdOrder = await runTransaction(db, async (transaction) => {
-                    // Verifica candidatos aleatórios dentro da transação
                     const chosen = [];
                     const tried = new Set();
                     const maxAttempts = Math.min(totalNumbers * 3, qty * 40 + 200);
@@ -1283,7 +1304,6 @@
                         }
                     }
 
-                    // Se necessário, varre números restantes livres
                     if (chosen.length < qty) {
                         for (let n = 0; n < totalNumbers && chosen.length < qty; n++) {
                             if (chosen.includes(n)) continue;
@@ -1340,14 +1360,14 @@
                 const buyEmailEl = document.getElementById('buyEmail');
                 if (buyEmailEl) buyEmailEl.value = '';
 
-                openOrderReceiptModal(createdOrder);
+                window.openOrderReceiptModal(createdOrder);
                 showToast(`${qty} cota(s) reservada(s) com segurança!`, "success");
             } catch (err) {
                 if (err.message === "NO_ENOUGH_TICKETS") {
                     showToast("Não há cotas livres suficientes para essa quantidade.", "error");
                 } else {
                     console.error(err);
-                    showToast("Erro ao reservar cotas no banco de dados. Tente novamente.", "error");
+                    showToast("Erro ao reservar cotas no banco de dados (" + (err.code || err.message) + ").", "error");
                 }
             } finally {
                 btn.disabled = false;
@@ -1427,7 +1447,6 @@
             }
         };
 
-        // Importar backup JSON antigo (localStorage) para o Firestore (somente Admin)
         window.importJSONToFirestore = async function (event) {
             if (!isAdmin()) {
                 showToast("Apenas o administrador pode importar backup.", "error");
@@ -1508,7 +1527,7 @@
             if (isAdmin()) {
                 renderRecentOrdersFeed();
                 renderBuyerShareBox();
-                renderOrdersList();
+                window.renderOrdersList();
                 renderThousandTabs();
                 renderGrid();
                 populateSettingsForm();
@@ -1611,7 +1630,7 @@
 
         window.setOrderFilter = function (filter) {
             currentOrderFilter = filter;
-            renderOrdersList();
+            window.renderOrdersList();
         };
 
         window.renderOrdersList = function () {
@@ -1695,3 +1714,350 @@
         window.handleMapSearch = function () {
             renderGrid();
         };
+
+        function renderGrid() {
+            if (!isAdmin()) return;
+            const grid = document.getElementById('numbersGrid');
+            const emptyState = document.getElementById('emptySearchState');
+            const searchQuery = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const total = appState.config.totalNumbers || 10000;
+
+            grid.innerHTML = '';
+            let startIdx = currentThousandPage * 1000;
+            let endIdx = Math.min(total - 1, startIdx + 999);
+            const isGlobal = searchQuery.length > 0 || currentFilter === 'paid' || currentFilter === 'reserved';
+            if (isGlobal) { startIdx = 0; endIdx = total - 1; }
+
+            let rendered = 0;
+            const fragment = document.createDocumentFragment();
+            for (let i = startIdx; i <= endIdx && rendered < 1000; i++) {
+                const t = appState.tickets[i] || { status: 'available', name: '' };
+                const formatted = formatTicketNumber(i);
+                if (currentFilter !== 'all' && t.status !== currentFilter) continue;
+                if (searchQuery && !formatted.includes(searchQuery) && String(i) !== searchQuery && !(t.name || '').toLowerCase().includes(searchQuery)) continue;
+
+                rendered++;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => openAuditModal(i);
+                let cls = 'relative rounded-lg p-1.5 flex flex-col items-center justify-center transition border text-center min-h-[52px] ';
+                if (t.status === 'paid') cls += 'bg-thai-blue border-blue-900 text-white ';
+                else if (t.status === 'reserved') cls += 'bg-amber-400 border-amber-500 text-slate-900 ';
+                else cls += 'bg-emerald-50/70 border-emerald-300 text-emerald-900 ';
+                btn.className = cls;
+                btn.innerHTML = `<span class="font-display font-bold text-sm leading-none">${formatted}</span><span class="text-[9px] truncate w-full mt-0.5 opacity-85">${t.name ? escapeHTML(t.name.split(' ')[0]) : 'Livre'}</span>`;
+                fragment.appendChild(btn);
+            }
+            grid.appendChild(fragment);
+            emptyState.classList.toggle('hidden', rendered > 0);
+        }
+
+        function openAuditModal(num) {
+            const ticket = appState.tickets[num];
+            const modal = document.getElementById('ticketAuditModal');
+            document.getElementById('auditTicketTitle').textContent = `Bilhete ${formatTicketNumber(num)}`;
+            document.getElementById('auditTicketBody').innerHTML = !ticket
+                ? `<p class="text-xs text-slate-500 text-center py-4">Cota disponível para sorteio automático.</p>`
+                : `<div class="space-y-2 text-xs">
+                    <div><strong>Status:</strong> ${ticket.status === 'paid' ? 'Pago' : 'Reservado'}</div>
+                    <div><strong>Comprador:</strong> ${escapeHTML(ticket.name)}</div>
+                    <div><strong>Telefone:</strong> ${escapeHTML(ticket.phone || 'Não informado')}</div>
+                   </div>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeAuditModal = function () {
+            const modal = document.getElementById('ticketAuditModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // ==================== SORTEIO ====================
+        function getEligibleTickets(mode) {
+            const list = [];
+            Object.entries(appState.tickets).forEach(([k, t]) => {
+                if (!t) return;
+                if (mode === 'paid' && t.status === 'paid') list.push({ number: Number(k), ...t });
+                else if (mode === 'all_sold' && (t.status === 'paid' || t.status === 'reserved')) list.push({ number: Number(k), ...t });
+            });
+            return list;
+        }
+
+        window.updateEligibleCount = function () {
+            if (!isAdmin()) return;
+            const mode = document.getElementById('drawPoolMode').value;
+            document.getElementById('eligibleTicketsCount').textContent = getEligibleTickets(mode).length.toLocaleString('pt-BR');
+        };
+
+        window.startRaffleDraw = async function () {
+            if (!isAdmin() || isDrawing) return;
+            const mode = document.getElementById('drawPoolMode').value;
+            const eligible = getEligibleTickets(mode);
+            if (!eligible.length) {
+                showToast("Não há cotas elegíveis para o sorteio.", "error");
+                return;
+            }
+            isDrawing = true;
+            const winner = eligible[Math.floor(Math.random() * eligible.length)];
+            document.getElementById('drumNumber').textContent = formatTicketNumber(winner.number);
+            document.getElementById('drumWinnerName').textContent = winner.name;
+            document.getElementById('drumStatusLabel').textContent = "🏆 GANHADOR OFICIAL 🏆";
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+
+            const prizeLabel = document.getElementById('drawPrizeLabel').value.trim() || 'Prêmio Sorteado';
+            const drawId = String(Date.now());
+            await setDoc(doc(db, "drawHistory", drawId), {
+                id: drawId,
+                prize: prizeLabel,
+                number: winner.number,
+                name: winner.name,
+                phone: winner.phone || '',
+                status: winner.status,
+                timestamp: new Date().toLocaleString('pt-BR'),
+                createdAt: new Date().toISOString()
+            });
+            isDrawing = false;
+        };
+
+        function renderWinnersHistory() {
+            const container = document.getElementById('winnersHistoryList');
+            if (!appState.drawHistory.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Nenhum sorteio realizado ainda.</p>`;
+                return;
+            }
+            container.innerHTML = appState.drawHistory.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <div class="w-14 h-12 rounded-xl bg-thai-navy text-thai-gold font-display font-bold text-base flex items-center justify-center shrink-0">${formatTicketNumber(item.number)}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-bold uppercase text-thai-red truncate">${escapeHTML(item.prize)}</div>
+                        <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(item.name)}</div>
+                        <div class="text-[11px] text-slate-400">${escapeHTML(item.timestamp || '')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.clearDrawHistory = async function () {
+            if (!isAdmin()) return;
+            const snap = await getDocs(collection(db, "drawHistory"));
+            const batch = writeBatch(db);
+            snap.forEach(d => batch.delete(d.ref));
+            await batch.commit();
+            showToast("Histórico de sorteios limpo.", "info");
+        };
+
+        // ==================== COMPROVANTE, PIX, WHATSAPP & MEUS NÚMEROS ====================
+        function buildOrderWhatsappMessage(order) {
+            const nums = (order.numbers || []).map(formatTicketNumber).join(', ');
+            const pixKey = appState.config.pixKey || '[Chave PIX não configurada]';
+            const pixReceiver = appState.config.pixReceiver ? ` (${appState.config.pixReceiver})` : '';
+            return `Olá *${order.name}*! 🥊🇹🇭\n\nPedido na *${appState.config.title}*:\n🎟️ Cotas: *${nums}*\n💰 Valor: *${formatCurrency(order.totalAmount)}*\n🔑 PIX: *${pixKey}*${pixReceiver}`;
+        }
+
+        window.openOrderReceiptModal = function (order) {
+            activeReceiptOrder = order;
+            document.getElementById('receiptModalBuyer').textContent = order.name;
+            document.getElementById('receiptModalSummary').textContent = `${(order.numbers || []).length} cota(s) • ${formatCurrency(order.totalAmount)}`;
+            document.getElementById('receiptModalStatusBadge').innerHTML = order.status === 'paid'
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">🔵 Pago</span>`
+                : `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">🟡 Reservado (PIX)</span>`;
+            document.getElementById('receiptModalNumbersGrid').innerHTML = (order.numbers || []).map(n =>
+                `<span class="px-2.5 py-1 rounded-lg bg-thai-blue text-thai-gold font-display font-bold text-xs border border-blue-700">${formatTicketNumber(n)}</span>`
+            ).join('');
+            document.getElementById('receiptWhatsappText').value = buildOrderWhatsappMessage(order);
+
+            const admin = isAdmin();
+            document.getElementById('receiptWhatsappBox').style.display = admin ? '' : 'none';
+            document.getElementById('receiptPixBox').style.display = admin ? 'none' : '';
+            if (!admin) {
+                const key = appState.config.pixKey;
+                document.getElementById('receiptPixContent').innerHTML = key
+                    ? `<div class="space-y-2 text-xs"><div class="font-bold text-emerald-800">Pague ${formatCurrency(order.totalAmount)} via PIX</div><code class="block p-2 bg-white rounded border">${escapeHTML(key)}</code>${appState.config.pixReceiver ? `<div class="text-slate-600">Recebedor: ${escapeHTML(appState.config.pixReceiver)}</div>` : ''}</div>`
+                    : `<div class="text-xs text-amber-800 font-semibold">Reserva registrada. A chave PIX será informada pelo organizador.</div>`;
+            }
+
+            const modal = document.getElementById('orderReceiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeOrderReceiptModal = function () {
+            const modal = document.getElementById('orderReceiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.viewOrderReceiptById = function (orderId) {
+            const o = appState.orders.find(x => x.id === orderId);
+            if (o) window.openOrderReceiptModal(o);
+        };
+
+        window.copyReceiptWhatsapp = function () {
+            navigator.clipboard?.writeText(document.getElementById('receiptWhatsappText').value);
+            showToast("Mensagem copiada!", "success");
+        };
+
+        window.sendReceiptWhatsappDirect = function () {
+            if (!activeReceiptOrder) return;
+            const phone = (activeReceiptOrder.phone || '').replace(/\D/g, '');
+            const text = encodeURIComponent(document.getElementById('receiptWhatsappText').value);
+            window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        };
+
+        function renderMyOrders() {
+            const orders = appState.orders;
+            const totalCotas = orders.reduce((s, o) => s + (o.numbers || []).length, 0);
+            const paidCotas = orders.filter(o => o.status === 'paid').reduce((s, o) => s + (o.numbers || []).length, 0);
+            document.getElementById('navMyCount').textContent = totalCotas;
+            document.getElementById('myTotalCount').textContent = totalCotas;
+            document.getElementById('myPaidCount').textContent = paidCotas;
+            document.getElementById('myReservedCount').textContent = totalCotas - paidCotas;
+
+            const list = document.getElementById('myOrdersList');
+            if (!orders.length) {
+                list.innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">Você ainda não comprou números nesta sessão.</div>`;
+                return;
+            }
+            list.innerHTML = orders.map(o => `
+                <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${o.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${o.status === 'paid' ? '🔵 Pago' : '🟡 Aguardando PIX'}
+                        </span>
+                        <span class="text-xs font-bold text-thai-blue">${(o.numbers || []).length} cota(s) • ${formatCurrency(o.totalAmount)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${(o.numbers || []).map(n => `<span class="px-2.5 py-1 rounded-lg border font-display font-bold text-sm bg-slate-50">${formatTicketNumber(n)}</span>`).join('')}
+                    </div>
+                    <button type="button" onclick="viewOrderReceiptById('${o.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        Ver detalhes / PIX
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function populateSettingsForm() {
+            const c = appState.config;
+            document.getElementById('cfgTitle').value = c.title || '';
+            document.getElementById('cfgPrize').value = c.prize || '';
+            document.getElementById('cfgDrawDate').value = c.drawDate || '';
+            document.getElementById('cfgPrice').value = c.unitPrice || 5;
+            document.getElementById('cfgGoal').value = c.goalAmount || 50000;
+            document.getElementById('cfgPixKey').value = c.pixKey || '';
+            document.getElementById('cfgPixReceiver').value = c.pixReceiver || '';
+            const c1 = (c.combos && c.combos[0]) || {};
+            const c2 = (c.combos && c.combos[1]) || {};
+            document.getElementById('cfgCombo1Qty').value = c1.qty || '';
+            document.getElementById('cfgCombo1Price').value = c1.price || '';
+            document.getElementById('cfgCombo2Qty').value = c2.qty || '';
+            document.getElementById('cfgCombo2Price').value = c2.price || '';
+        }
+
+        window.handlePresetChange = function () {
+            const val = document.getElementById('cfgTotalPreset').value;
+            document.getElementById('cfgTotalCustom').classList.toggle('hidden', val !== 'custom');
+            window.autoCalcGoalHint();
+        };
+
+        function getSelectedTotalNumbers() {
+            const preset = document.getElementById('cfgTotalPreset').value;
+            if (preset === 'custom') return Math.max(10, Math.min(10000, parseInt(document.getElementById('cfgTotalCustom').value, 10) || 10000));
+            return parseInt(preset, 10);
+        }
+
+        window.autoCalcGoalHint = function () {
+            const total = getSelectedTotalNumbers();
+            const price = parseFloat(document.getElementById('cfgPrice').value) || 0;
+            document.getElementById('goalHintText').textContent = `Capacidade máxima: ${formatCurrency(total * price)}`;
+        };
+
+        window.syncGoalWithTotal = function () {
+            document.getElementById('cfgGoal').value = (getSelectedTotalNumbers() * (parseFloat(document.getElementById('cfgPrice').value) || 0)).toFixed(2);
+        };
+
+        window.exportJSON = function () {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-rifa-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        window.exportCSV = function () {
+            const rows = [['Pedido', 'Cota', 'Status', 'Comprador', 'Telefone']];
+            Object.entries(appState.tickets).forEach(([num, t]) => {
+                rows.push([t.orderId || '', formatTicketNumber(Number(num)), t.status === 'paid' ? 'Pago' : 'Reservado', t.name || '', t.phone || '']);
+            });
+            const blob = new Blob(['\uFEFF' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cotas-rifa-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        window.openResetConfirmModal = function () {
+            const m = document.getElementById('resetModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        };
+
+        window.closeResetConfirmModal = function () {
+            const m = document.getElementById('resetModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        };
+
+        window.confirmResetRaffle = async function () {
+            if (!isAdmin()) return;
+            const collectionsToClear = ["orders", "tickets", "drawHistory"];
+            for (const col of collectionsToClear) {
+                const snap = await getDocs(collection(db, col));
+                const batch = writeBatch(db);
+                snap.forEach(d => batch.delete(d.ref));
+                await batch.commit();
+            }
+            window.closeResetConfirmModal();
+            showToast("Cartela zerada no Firestore!", "info");
+        };
+
+        window.switchTab = function (tabName) {
+            if (!isAdmin()) { window.switchBuyerTab('comprar'); return; }
+            document.getElementById('view-meus').classList.add('hidden');
+            ['comprar', 'pedidos', 'mapa', 'sorteio', 'config'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+        };
+
+        window.switchBuyerTab = function (name) {
+            ['pedidos', 'mapa', 'sorteio', 'config'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
+            document.getElementById('view-comprar').classList.toggle('hidden', name !== 'comprar');
+            document.getElementById('view-meus').classList.toggle('hidden', name !== 'meus');
+            if (name === 'meus') renderMyOrders();
+        };
+
+        function renderBuyerShareBox() {
+            const input = document.getElementById('buyerShareLinkInput');
+            if (input) input.value = window.location.href.split('?')[0] + '?modo=comprador';
+        }
+
+        window.copyBuyerShareLink = function () {
+            navigator.clipboard?.writeText(document.getElementById('buyerShareLinkInput').value);
+            showToast("Link copiado!", "success");
+        };
+
+        window.copyBuyerPromoText = function () {
+            const txt = `🥊🇹🇭 *${appState.config.title}* — Cota ${formatCurrency(appState.config.unitPrice)}! Garanta já: ${document.getElementById('buyerShareLinkInput').value}`;
+            navigator.clipboard?.writeText(txt);
+            showToast("Texto copiado!", "success");
+        };
+
+        window.openBuyerPromoWhatsapp = function () {
+            const txt = encodeURIComponent(`🥊🇹🇭 *${appState.config.title}* — Cota ${formatCurrency(appState.config.unitPrice)}! Garanta já: ${document.getElementById('buyerShareLinkInput').value}`);
+            window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener,noreferrer');
+        };
+    </script>
+</body>
+</html>
